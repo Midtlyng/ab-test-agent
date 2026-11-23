@@ -1,0 +1,16 @@
+{
+  "alpha": 0.05,
+  "balance_p_fail": 0.01,
+  "cap_gap_se": 1.0,
+  "cap_percentile": 99.9,
+  "cap_reference": "control",
+  "cap_rule": "gap",
+  "est_gap_se": 0.5,
+  "est_match_se": 0.01,
+  "p_consistency_tol": 0.01,
+  "perm_B": 10000,
+  "perm_border_margin": 0.0,
+  "se_rel_tol": 0.02,
+  "srm_p_fail": 0.001,
+  "srm_p_warn": 0.01
+}

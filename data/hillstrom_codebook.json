@@ -1,0 +1,173 @@
+{
+  "dataset": {
+    "name": "Hillstrom MineThatData E-Mail Analytics Challenge (2008-03-20)",
+    "file": "data/raw/hillstrom_email.csv",
+    "rows": 64000,
+    "columns": 12,
+    "missing_values": 0,
+    "unit_of_observation": "one customer",
+    "story": "Customers who bought in the last 12 months were randomly split into 3 equal groups. One got a men's-merchandise e-mail, one a women's-merchandise e-mail, one got no e-mail. Outcomes were tracked for 2 weeks afterwards.",
+    "design": "randomized experiment (A/B/C test), so group differences can be read as causal effects of the e-mail"
+  },
+  "roles": {
+    "treatment": [
+      "segment"
+    ],
+    "outcomes": [
+      "visit",
+      "conversion",
+      "spend"
+    ],
+    "pre_treatment_covariates": [
+      "recency",
+      "history",
+      "history_segment",
+      "mens",
+      "womens",
+      "zip_code",
+      "newbie",
+      "channel"
+    ]
+  },
+  "variables": {
+    "segment": {
+      "role": "treatment",
+      "type": "categorical",
+      "plain": "Which e-mail the customer was sent",
+      "values": {
+        "Mens E-Mail": 21307,
+        "Womens E-Mail": 21387,
+        "No E-Mail": 21306
+      },
+      "baseline_level": "No E-Mail",
+      "note": "Roughly 1/3 each. This is the thing the experiment manipulates."
+    },
+    "visit": {
+      "role": "outcome",
+      "type": "binary",
+      "values": [
+        0,
+        1
+      ],
+      "plain": "Did the customer visit the website in the 2 weeks after the e-mail?"
+    },
+    "conversion": {
+      "role": "outcome",
+      "type": "binary",
+      "values": [
+        0,
+        1
+      ],
+      "plain": "Did the customer buy something in the 2 weeks after the e-mail?",
+      "note": "Rare event, so estimates will be noisy."
+    },
+    "spend": {
+      "role": "outcome",
+      "type": "continuous",
+      "unit": "USD",
+      "plain": "Dollars spent in the 2 weeks after the e-mail",
+      "note": "Expected to be zero for most customers and heavily skewed."
+    },
+    "recency": {
+      "role": "covariate",
+      "type": "ordinal",
+      "range": [
+        1,
+        12
+      ],
+      "plain": "Months since the customer's last purchase (1 = very recent)"
+    },
+    "history": {
+      "role": "covariate",
+      "type": "continuous",
+      "unit": "USD",
+      "range": [
+        29.99,
+        3345.93
+      ],
+      "median": 158.11,
+      "plain": "Dollars spent with the company in the previous 12 months",
+      "note": "Right-skewed. Consider a log transform."
+    },
+    "history_segment": {
+      "role": "covariate",
+      "type": "ordinal",
+      "derived_from": "history",
+      "plain": "History bucketed into 7 spend bands",
+      "values": [
+        "1) $0 - $100",
+        "2) $100 - $200",
+        "3) $200 - $350",
+        "4) $350 - $500",
+        "5) $500 - $750",
+        "6) $750 - $1,000",
+        "7) $1,000 +"
+      ],
+      "note": "Redundant with history. Use one or the other, not both."
+    },
+    "mens": {
+      "role": "covariate",
+      "type": "binary",
+      "values": [
+        0,
+        1
+      ],
+      "share_1": 0.551,
+      "plain": "Bought men's merchandise in the last year"
+    },
+    "womens": {
+      "role": "covariate",
+      "type": "binary",
+      "values": [
+        0,
+        1
+      ],
+      "share_1": 0.55,
+      "plain": "Bought women's merchandise in the last year",
+      "note": "Not exclusive with mens. Some customers bought both, some neither."
+    },
+    "zip_code": {
+      "role": "covariate",
+      "type": "categorical",
+      "values": {
+        "Surburban": 28776,
+        "Urban": 25661,
+        "Rural": 9563
+      },
+      "plain": "Type of area the customer lives in",
+      "note": "The source file spells 'Surburban' with a typo. Keep it as is when filtering, or recode."
+    },
+    "newbie": {
+      "role": "covariate",
+      "type": "binary",
+      "values": [
+        0,
+        1
+      ],
+      "share_1": 0.502,
+      "plain": "1 = new customer within the last 12 months"
+    },
+    "channel": {
+      "role": "covariate",
+      "type": "categorical",
+      "values": {
+        "Web": 28217,
+        "Phone": 28021,
+        "Multichannel": 7762
+      },
+      "plain": "Channel the customer bought through in the last year"
+    }
+  },
+  "analysis_map": {
+    "average_treatment_effect": "Compare outcome means across segment groups (difference in means or OLS on segment dummies).",
+    "heterogeneous_effects_uplift": "Interact segment with covariates, or fit uplift models, to find who responds most. Typical splits: newbie, channel, zip_code, recency, history, mens/womens.",
+    "targeting_policy": "Use predicted uplift to decide who gets which e-mail. Evaluate on a held-out split."
+  },
+  "pitfalls": [
+    "Do not use visit, conversion or spend as predictors of each other when estimating effects. They are all post-treatment.",
+    "Do not control for history and history_segment together. They carry the same information.",
+    "Conversion and spend are sparse. Prefer visit for power, and report confidence intervals.",
+    "Randomization means covariates should be balanced across segments. Run a balance check before modeling.",
+    "Spend is the right metric for money, but it has a huge mass at zero. Consider a two-part view: conversion probability, then spend among buyers."
+  ]
+}

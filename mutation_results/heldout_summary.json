@@ -1,0 +1,570 @@
+{
+  "S1b": {
+    "ci_miss_rate": 0.32,
+    "material_effect_comparisons": 90,
+    "n": 320,
+    "sign_error_rate": 0.9222222222222223,
+    "verified": 300,
+    "verified_rate": 0.9375
+  },
+  "S4b_undetected": {
+    "ci_miss_rate": 0.0,
+    "material_effect_comparisons": 3,
+    "n": 480,
+    "sign_error_rate": 0.0,
+    "verified": 11,
+    "verified_rate": 0.022916666666666665
+  },
+  "by_family": {
+    "app": {
+      "detection_rate": 0.9532894736842106,
+      "false_alarm_rate": 0.0375,
+      "n_clean": 80,
+      "n_injected": 1520
+    },
+    "app_small": {
+      "detection_rate": 0.9157340355497038,
+      "false_alarm_rate": 0.025,
+      "n_clean": 80,
+      "n_injected": 1519
+    },
+    "shop": {
+      "detection_rate": 0.9545196134167141,
+      "false_alarm_rate": 0.075,
+      "n_clean": 80,
+      "n_injected": 1759
+    },
+    "shop3": {
+      "detection_rate": 0.99765625,
+      "false_alarm_rate": 0.0375,
+      "n_clean": 80,
+      "n_injected": 1280
+    },
+    "shop_heavy": {
+      "detection_rate": 0.9681818181818181,
+      "false_alarm_rate": 0.0875,
+      "n_clean": 80,
+      "n_injected": 1760
+    }
+  },
+  "by_key": {
+    "S1a": {
+      "detected": 400,
+      "detection_rate": 1.0,
+      "expected_check_rate": 1.0,
+      "expected_hit": 400,
+      "level": "-",
+      "n": 400,
+      "per_check": {
+        "check_assignment": 3,
+        "check_capped": 9,
+        "check_estimators": 400,
+        "check_narration": 0,
+        "check_permutation": 8,
+        "check_rows_codebook": 0
+      },
+      "sid": "S1a"
+    },
+    "S1b": {
+      "detected": 20,
+      "detection_rate": 0.0625,
+      "expected_check_rate": null,
+      "expected_hit": 0,
+      "level": "-",
+      "n": 320,
+      "per_check": {
+        "check_assignment": 3,
+        "check_capped": 7,
+        "check_estimators": 3,
+        "check_narration": 0,
+        "check_permutation": 8,
+        "check_rows_codebook": 0
+      },
+      "sid": "S1b"
+    },
+    "S2a@1%": {
+      "detected": 400,
+      "detection_rate": 1.0,
+      "expected_check_rate": 1.0,
+      "expected_hit": 400,
+      "level": "1%",
+      "n": 400,
+      "per_check": {
+        "check_assignment": 3,
+        "check_capped": 9,
+        "check_estimators": 379,
+        "check_narration": 0,
+        "check_permutation": 15,
+        "check_rows_codebook": 400
+      },
+      "sid": "S2a"
+    },
+    "S2a@20%": {
+      "detected": 400,
+      "detection_rate": 1.0,
+      "expected_check_rate": 1.0,
+      "expected_hit": 400,
+      "level": "20%",
+      "n": 400,
+      "per_check": {
+        "check_assignment": 3,
+        "check_capped": 9,
+        "check_estimators": 400,
+        "check_narration": 0,
+        "check_permutation": 49,
+        "check_rows_codebook": 400
+      },
+      "sid": "S2a"
+    },
+    "S2a@5%": {
+      "detected": 400,
+      "detection_rate": 1.0,
+      "expected_check_rate": 1.0,
+      "expected_hit": 400,
+      "level": "5%",
+      "n": 400,
+      "per_check": {
+        "check_assignment": 3,
+        "check_capped": 9,
+        "check_estimators": 400,
+        "check_narration": 0,
+        "check_permutation": 31,
+        "check_rows_codebook": 400
+      },
+      "sid": "S2a"
+    },
+    "S2b@10%": {
+      "detected": 400,
+      "detection_rate": 1.0,
+      "expected_check_rate": 1.0,
+      "expected_hit": 400,
+      "level": "10%",
+      "n": 400,
+      "per_check": {
+        "check_assignment": 3,
+        "check_capped": 9,
+        "check_estimators": 400,
+        "check_narration": 0,
+        "check_permutation": 83,
+        "check_rows_codebook": 400
+      },
+      "sid": "S2b"
+    },
+    "S2b@30%": {
+      "detected": 400,
+      "detection_rate": 1.0,
+      "expected_check_rate": 1.0,
+      "expected_hit": 400,
+      "level": "30%",
+      "n": 400,
+      "per_check": {
+        "check_assignment": 3,
+        "check_capped": 9,
+        "check_estimators": 400,
+        "check_narration": 0,
+        "check_permutation": 279,
+        "check_rows_codebook": 400
+      },
+      "sid": "S2b"
+    },
+    "S3a": {
+      "detected": 400,
+      "detection_rate": 1.0,
+      "expected_check_rate": 1.0,
+      "expected_hit": 400,
+      "level": "-",
+      "n": 400,
+      "per_check": {
+        "check_assignment": 3,
+        "check_capped": 9,
+        "check_estimators": 400,
+        "check_narration": 0,
+        "check_permutation": 83,
+        "check_rows_codebook": 0
+      },
+      "sid": "S3a"
+    },
+    "S3b": {
+      "detected": 398,
+      "detection_rate": 0.995,
+      "expected_check_rate": 0.995,
+      "expected_hit": 398,
+      "level": "-",
+      "n": 400,
+      "per_check": {
+        "check_assignment": 3,
+        "check_capped": 9,
+        "check_estimators": 398,
+        "check_narration": 0,
+        "check_permutation": 8,
+        "check_rows_codebook": 0
+      },
+      "sid": "S3b"
+    },
+    "S3c@/100": {
+      "detected": 400,
+      "detection_rate": 1.0,
+      "expected_check_rate": 1.0,
+      "expected_hit": 400,
+      "level": "/100",
+      "n": 400,
+      "per_check": {
+        "check_assignment": 3,
+        "check_capped": 9,
+        "check_estimators": 400,
+        "check_narration": 0,
+        "check_permutation": 8,
+        "check_rows_codebook": 0
+      },
+      "sid": "S3c"
+    },
+    "S3c@x100": {
+      "detected": 400,
+      "detection_rate": 1.0,
+      "expected_check_rate": 1.0,
+      "expected_hit": 400,
+      "level": "x100",
+      "n": 400,
+      "per_check": {
+        "check_assignment": 3,
+        "check_capped": 9,
+        "check_estimators": 400,
+        "check_narration": 0,
+        "check_permutation": 8,
+        "check_rows_codebook": 0
+      },
+      "sid": "S3c"
+    },
+    "S4a@52/48": {
+      "detected": 59,
+      "detection_rate": 0.184375,
+      "expected_check_rate": 0.146875,
+      "expected_hit": 47,
+      "level": "52/48",
+      "n": 320,
+      "per_check": {
+        "check_assignment": 47,
+        "check_capped": 10,
+        "check_estimators": 2,
+        "check_narration": 0,
+        "check_permutation": 5,
+        "check_rows_codebook": 0
+      },
+      "sid": "S4a"
+    },
+    "S4a@55/45": {
+      "detected": 263,
+      "detection_rate": 0.821875,
+      "expected_check_rate": 0.8125,
+      "expected_hit": 260,
+      "level": "55/45",
+      "n": 320,
+      "per_check": {
+        "check_assignment": 260,
+        "check_capped": 11,
+        "check_estimators": 2,
+        "check_narration": 0,
+        "check_permutation": 8,
+        "check_rows_codebook": 0
+      },
+      "sid": "S4a"
+    },
+    "S4a@60/40": {
+      "detected": 318,
+      "detection_rate": 0.99375,
+      "expected_check_rate": 0.99375,
+      "expected_hit": 318,
+      "level": "60/40",
+      "n": 320,
+      "per_check": {
+        "check_assignment": 318,
+        "check_capped": 14,
+        "check_estimators": 1,
+        "check_narration": 0,
+        "check_permutation": 13,
+        "check_rows_codebook": 0
+      },
+      "sid": "S4a"
+    },
+    "S4b@medium": {
+      "detected": 160,
+      "detection_rate": 1.0,
+      "expected_check_rate": 1.0,
+      "expected_hit": 160,
+      "level": "medium",
+      "n": 160,
+      "per_check": {
+        "check_assignment": 160,
+        "check_capped": 11,
+        "check_estimators": 143,
+        "check_narration": 0,
+        "check_permutation": 7,
+        "check_rows_codebook": 0
+      },
+      "sid": "S4b"
+    },
+    "S4b@strong": {
+      "detected": 160,
+      "detection_rate": 1.0,
+      "expected_check_rate": 1.0,
+      "expected_hit": 160,
+      "level": "strong",
+      "n": 160,
+      "per_check": {
+        "check_assignment": 160,
+        "check_capped": 18,
+        "check_estimators": 149,
+        "check_narration": 0,
+        "check_permutation": 6,
+        "check_rows_codebook": 0
+      },
+      "sid": "S4b"
+    },
+    "S4b@weak": {
+      "detected": 149,
+      "detection_rate": 0.93125,
+      "expected_check_rate": 0.91875,
+      "expected_hit": 147,
+      "level": "weak",
+      "n": 160,
+      "per_check": {
+        "check_assignment": 147,
+        "check_capped": 3,
+        "check_estimators": 87,
+        "check_narration": 0,
+        "check_permutation": 3,
+        "check_rows_codebook": 0
+      },
+      "sid": "S4b"
+    },
+    "S5@10": {
+      "detected": 400,
+      "detection_rate": 1.0,
+      "expected_check_rate": 1.0,
+      "expected_hit": 400,
+      "level": "10",
+      "n": 400,
+      "per_check": {
+        "check_assignment": 3,
+        "check_capped": 400,
+        "check_estimators": 1,
+        "check_narration": 0,
+        "check_permutation": 6,
+        "check_rows_codebook": 0
+      },
+      "sid": "S5"
+    },
+    "S5@3": {
+      "detected": 400,
+      "detection_rate": 1.0,
+      "expected_check_rate": 1.0,
+      "expected_hit": 400,
+      "level": "3",
+      "n": 400,
+      "per_check": {
+        "check_assignment": 3,
+        "check_capped": 400,
+        "check_estimators": 1,
+        "check_narration": 0,
+        "check_permutation": 108,
+        "check_rows_codebook": 0
+      },
+      "sid": "S5"
+    },
+    "S5@30": {
+      "detected": 400,
+      "detection_rate": 1.0,
+      "expected_check_rate": 1.0,
+      "expected_hit": 400,
+      "level": "30",
+      "n": 400,
+      "per_check": {
+        "check_assignment": 3,
+        "check_capped": 400,
+        "check_estimators": 1,
+        "check_narration": 0,
+        "check_permutation": 5,
+        "check_rows_codebook": 0
+      },
+      "sid": "S5"
+    },
+    "S6@direction": {
+      "detected": 400,
+      "detection_rate": 1.0,
+      "expected_check_rate": 1.0,
+      "expected_hit": 400,
+      "level": "direction",
+      "n": 400,
+      "per_check": {
+        "check_assignment": 3,
+        "check_capped": 9,
+        "check_estimators": 3,
+        "check_narration": 400,
+        "check_permutation": 8,
+        "check_rows_codebook": 0
+      },
+      "sid": "S6"
+    },
+    "S6@number+10%": {
+      "detected": 395,
+      "detection_rate": 0.9875,
+      "expected_check_rate": 0.9875,
+      "expected_hit": 395,
+      "level": "number+10%",
+      "n": 400,
+      "per_check": {
+        "check_assignment": 3,
+        "check_capped": 9,
+        "check_estimators": 3,
+        "check_narration": 395,
+        "check_permutation": 8,
+        "check_rows_codebook": 0
+      },
+      "sid": "S6"
+    },
+    "S7": {
+      "detected": 398,
+      "detection_rate": 1.0,
+      "expected_check_rate": 1.0,
+      "expected_hit": 398,
+      "level": "-",
+      "n": 398,
+      "per_check": {
+        "check_assignment": 3,
+        "check_capped": 9,
+        "check_estimators": 398,
+        "check_narration": 398,
+        "check_permutation": 8,
+        "check_rows_codebook": 0
+      },
+      "sid": "S7"
+    }
+  },
+  "by_sid": {
+    "S1a": {
+      "detected": 400,
+      "detection_rate": 1.0,
+      "expected_check_rate": 1.0,
+      "expected_hit": 400,
+      "n": 400
+    },
+    "S1b": {
+      "detected": 20,
+      "detection_rate": 0.0625,
+      "expected_check_rate": null,
+      "expected_hit": 0,
+      "n": 320
+    },
+    "S2a": {
+      "detected": 1200,
+      "detection_rate": 1.0,
+      "expected_check_rate": 1.0,
+      "expected_hit": 1200,
+      "n": 1200
+    },
+    "S2b": {
+      "detected": 800,
+      "detection_rate": 1.0,
+      "expected_check_rate": 1.0,
+      "expected_hit": 800,
+      "n": 800
+    },
+    "S3a": {
+      "detected": 400,
+      "detection_rate": 1.0,
+      "expected_check_rate": 1.0,
+      "expected_hit": 400,
+      "n": 400
+    },
+    "S3b": {
+      "detected": 398,
+      "detection_rate": 0.995,
+      "expected_check_rate": 0.995,
+      "expected_hit": 398,
+      "n": 400
+    },
+    "S3c": {
+      "detected": 800,
+      "detection_rate": 1.0,
+      "expected_check_rate": 1.0,
+      "expected_hit": 800,
+      "n": 800
+    },
+    "S4a": {
+      "detected": 640,
+      "detection_rate": 0.6666666666666666,
+      "expected_check_rate": 0.6510416666666666,
+      "expected_hit": 625,
+      "n": 960
+    },
+    "S4b": {
+      "detected": 469,
+      "detection_rate": 0.9770833333333333,
+      "expected_check_rate": 0.9729166666666667,
+      "expected_hit": 467,
+      "n": 480
+    },
+    "S5": {
+      "detected": 1200,
+      "detection_rate": 1.0,
+      "expected_check_rate": 1.0,
+      "expected_hit": 1200,
+      "n": 1200
+    },
+    "S6": {
+      "detected": 795,
+      "detection_rate": 0.99375,
+      "expected_check_rate": 0.99375,
+      "expected_hit": 795,
+      "n": 800
+    },
+    "S7": {
+      "detected": 398,
+      "detection_rate": 1.0,
+      "expected_check_rate": 1.0,
+      "expected_hit": 398,
+      "n": 398
+    }
+  },
+  "clean": {
+    "false_alarm_rate": 0.0525,
+    "n": 400,
+    "per_check_fail_rate": {
+      "check_assignment": 0.0075,
+      "check_capped": 0.0225,
+      "check_estimators": 0.0075,
+      "check_narration": 0.0,
+      "check_permutation": 0.02,
+      "check_rows_codebook": 0.0
+    },
+    "warn_rate": 0.0025
+  },
+  "coverage": {
+    "miss_rate_per_arm": 0.06359649122807018,
+    "miss_rate_per_run": 0.07387862796833773,
+    "n_arm_comparisons": 456,
+    "n_verified_clean": 379
+  },
+  "kill_flags": [
+    "S4a detection below 75%"
+  ],
+  "macro_detection_detectable_set": 0.9665909090909092,
+  "n_rows": 8560,
+  "thresholds": {
+    "alpha": 0.05,
+    "balance_p_fail": 0.01,
+    "cap_gap_se": 1.0,
+    "cap_percentile": 99.9,
+    "cap_reference": "control",
+    "cap_rule": "gap",
+    "est_gap_se": 0.5,
+    "est_match_se": 0.01,
+    "p_consistency_tol": 0.01,
+    "perm_B": 10000,
+    "perm_border_margin": 0.0,
+    "se_rel_tol": 0.02,
+    "srm_p_fail": 0.001,
+    "srm_p_warn": 0.01
+  },
+  "thresholds_sha256": "61e5dba8ee0d4a9ba67b23ef7040e9a3b9c05b5a26f68bf3cada7b545fee8e53"
+}

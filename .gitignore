@@ -1,0 +1,19 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# raw data is not shipped, fetch with src/01_* and src/02_*
+data/raw/*.csv
+.env
+
+# macOS
+.DS_Store
+.venv/
+.pytest_cache/

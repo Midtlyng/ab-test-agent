@@ -1,0 +1,142 @@
+# plan.md
+
+Version 1.3, Thu 12 Nov 2026. These rules are fixed before any outcome value is read. Primary outcomes, covariates, subgroup and the thresholds in section 9 were confirmed by Emil on 12 Nov 2026. Changes go in the change log at the bottom, with a date and a reason.
+
+## 1. Question and sentence
+
+Question. Can a shop owner with no analyst trust the verdict on an A/B test when an AI agent did the analysis?
+
+For small online shops with no data scientist, we expect fewer wrong decisions from A/B tests, using an agent that states its expectation first, analyses the test, and reports a result as verified only if independent checks pass.
+
+- X. Small online shops and teams without a data scientist. The student is the first user and tester.
+- Y. Fewer wrong decisions. Measured on generated experiments with a known true effect, in three ways. (a) Share of seeded mistakes the checks catch. (b) Share of clean experiments wrongly flagged. (c) Whether a VERIFIED headline number is close to the known truth.
+- Z. The four features in section 4.
+
+## 2. Why I expect it to work
+
+- Errors compound. Steps that are each 95% right are much less reliable in a chain (course workshop). So the checks are separate scripts. The analyst does not grade itself.
+- Silent failures are the main risk. Code that runs but answers the wrong question is the typical agent failure (Galiani et al. 2026, Gu et al. 2024). The checks recompute from the raw file.
+- Expectation first. Analysts who form an expectation before they see the result verify better (Gu et al. 2024).
+- Pre-committed rules. The decision rule is fixed before results (Alizadeh et al. 2026).
+- One run is not enough. Estimates move between reruns (Bertran et al. 2026, Kohler et al. 2026). Real-data runs are repeated and the spread is reported.
+
+## 3. Scope
+
+In. Randomised experiments with one control and one or more treatment arms, one row per customer, yes/no or numeric outcomes. Methods are difference in means and regression with pre-declared covariates.
+
+Out. Machine-learning estimators, DAGs, Bayesian methods, interference between customers, effects that change over time, sequential testing, non-random designs.
+
+If the user says assignment was not random (intake question 5, "I chose" or "not sure"), the agent makes no causal claim and says so.
+
+## 4. The four features
+
+1. Expectation first. A fresh agent sees the design description only and writes sign, rough size and a range. Emil writes his own guess first. After the analysis the report states the gap.
+2. Analysis. Treatment effect, balance table, one pre-declared subgroup per dataset.
+3. Verification tools. Six deterministic scripts (section 7). Each returns pass, fail or not applicable, with numbers.
+4. Verdict rule. Section 8. It is code, not an LLM judgement.
+
+The report ends with an "In plain words" block for users without analyst background. Numbers come from files only.
+
+## 5. Roles and flow
+
+Roles are sub-agents of one Claude Code session. Hand-offs go through files.
+
+1. Intake. The tool asks up to 10 short questions, one at a time, repeats the answers back and asks "Is this right?" It lists column names only, never rows. Output is `design.json`.
+2. Expectation agent. Sees the design description only. Writes `expectation.md`.
+3. Analyst. Runs the analysis in section 6. Writes tables and a write-up to `results/`, and `choices.md` (every choice not told by this file).
+4. Verifiers. Run by the orchestrator. Write `verdict.json`.
+5. Auditor. Fresh session. Sees the analyst's code and write-up only. Checks the conclusion against section 8. Writes `audit.md`.
+6. Orchestrator (main session). Runs `src/04_run_checks.py --core-only`, applies the verdict rule, writes `report.md`, then runs all six checks (check 5 reads the report).
+
+## 6. Analysis spec
+
+- Estimand. Average effect of each treatment arm versus control on the primary outcome, in the outcome's units and as a relative change.
+- Headline estimator. Difference in means. Robust (HC) standard errors. 95% interval. Two-sided p. Alpha 0.05.
+- Primary outcome. Hillstrom: conversion. Cookie Cats: retention_7. Other outcomes are secondary, labelled so, with no multiplicity adjustment, and are not the verdict headline. Hillstrom has two treatment arms. Both comparisons with control are reported and neither is adjusted.
+- Covariates for the second estimator. Hillstrom: recency, history, mens, womens, newbie. Cookie Cats: none, so the second estimator equals the first and check 2 reduces to recomputation.
+- Subgroup. Hillstrom: newbie. Cookie Cats: none.
+- Balance table. Standardised differences on the covariates, shown in the report. The omnibus balance test is part of check 1.
+- Seeds fixed. Every script prints its seed.
+
+## 7. Verifiers
+
+Defaults and sources are in `docs/verifier_defaults.md`. Rows marked tune are set on generated data with held-out seeds (Loop A) and then frozen.
+
+| # | Script | Pass rule | Status |
+|---|---|---|---|
+| 1 | check_assignment.py | (a) Chi-square on arm counts versus intended split, fail at p < 0.001, warn 0.001 to 0.01. (b) One omnibus balance test on the pre-declared covariates (not one test per covariate), fail at p < 0.01. Not applicable when there are no covariates. | (a) sourced, warn band kept. (b) tuned in Loop A, 0.001 to 0.01 |
+| 2 | check_estimators.py | For every reported outcome and arm: difference in means and Lin regression (interactions, robust SE) differ by at most 0.5 SE of the difference in means. There is no sign clause, because two near-zero estimates can differ in sign by chance. The analyst's reported estimate matches the recomputation within 0.01 SE and the reported SE within 2%. | gap tuned in Loop A, 1.0 to 0.5 |
+| 3 | check_permutation.py | For every reported outcome and arm: 10,000 label shuffles, p = (b+1)/(B+1). Pass if on the same side of alpha as the analyst's p. The analyst's p must also follow from the analyst's own estimate and SE within 0.01. | sourced, rule kept (border margin 0) |
+| 4 | check_rows_codebook.py | Rows in file equal rows used (count and exact row set, from the row manifest in `results/analysis.json`). No duplicate ids (not applicable without an id column). Columns, levels and ranges match the codebook, no missing values. For real data, the SHA-256 of the raw file equals the stored checksum (`checksum_file` in `design.json`). Exact match. | fixed |
+| 5 | check_narration.py | Every number in the plain-language block appears in `results/` or `verdict.json` after rounding, matched in the form written (percent, percentage points, p-value, count). A line that names one arm and one outcome is matched only against that arm's and outcome's numbers. The verdict word in `report.md` equals the one the rule gives for checks 1 to 4 and 6 plus this check's own number and direction tests. Direction words (from a fixed list) match the sign of the estimate. | fixed (matching refined in Loop A, see v1.3) |
+| 6 | check_capped.py | For every numeric reported outcome: cap at the 99.9th percentile of the control arm's non-zero values, and require capped and uncapped estimates to differ by at most 1.0 SE of the uncapped estimate. Not applicable for yes/no outcomes. | percentile reference changed from pooled to control arm in Loop A, gap kept at 1.0, keep-half rule tested and rejected |
+
+Frozen 12 Nov 2026 after Loop A (`mutation_results/loop_a_log.md`). The thresholds are in `src/my_analysis/verifiers/thresholds.json`, SHA-256 `61e5dba8ee0d4a9ba67b23ef7040e9a3b9c05b5a26f68bf3cada7b545fee8e53`. Every row marked tuned above is now fixed, and the scripts refuse to run if the file changes.
+
+Decided 12 Nov. A balance test was missing, so an assignment that depends on a covariate but keeps equal arm sizes would have passed everything. It is now part of check 1. A same-sign rule in checks 2 and 6 was dropped (see `mistakes.md` M7).
+
+## 8. Verdict rule
+
+VERIFIED only if all applicable checks pass. Not applicable counts as pass. Warnings are shown and do not fail. Otherwise NOT VERIFIED, naming the failed check. The report says "passed these checks", never "true". The rule does not change after results are seen. `src/my_analysis/verdict.py` computes it, and `src/04_run_checks.py` runs the checks and writes `verdict.json`. Audit flags and the gap between expectation and result are shown in the report and do not change the verdict, because the verdict is code.
+
+## 9. What would prove me wrong
+
+Measured on generated experiments with held-out seeds and held-out generator variants (a different outcome distribution, sample size and effect size that were not used in tuning), at least 200 clean and 200 per seeded mistake, after the tuning is frozen.
+
+1. Detection. The checks catch fewer than 75% of the detectable seeded mistakes (`seeded_mistakes.md`).
+2. False alarms. More than 10% of clean experiments end NOT VERIFIED.
+3. Truth. Among clean experiments reported VERIFIED, the 95% interval misses the true effect in more than 10% (5% is expected by chance).
+4. Real data. Five reruns of the frozen setup on one dataset do not agree on the verdict and on the sign of the headline.
+
+Status on generated data, held-out seeds and variants, thresholds frozen, scored once on 12 Nov 2026 (`mutation_results/heldout_summary.md`). 1. Detection: 96.7% over the detectable set, but **S4a (arm sizes off) is 66.7%, below 75%**: the 52/48 level is below what the sourced threshold can see. 2. False alarms: 5.2% of 400 clean experiments (1.7% on the tuning data). 3. Truth: the interval misses in 6.4% of VERIFIED clean arm comparisons. 4. Real data: not yet run.
+
+Any of these means the claim "fewer wrong decisions" is not supported, and the reflection says so. The expectation step is reported separately. If its range misses the result in most generated runs, it adds nothing and I say that.
+
+## 10. Expectation gate
+
+- No outcome value, average, count or plot is read before `expectation.md` exists and Emil has logged his own guess.
+- Order. Design description, Emil's guess, the agent's expectation, then the rows.
+- Log prompt, output, model and date for each step.
+- Enforcement. The gate was breached once (M4), so a written rule is not enough. The expectation role is a sub-agent with a `tools:` allowlist in its agent file (a differently named field is silently ignored, per a public bug report). The project settings deny Read on `data/raw`, `data/derived` and `results`. In P4 the expectation agent is made to try to read a data file, and the result of that test, not the setting, is the evidence. Public bug reports say deny rules were not always applied to sub-agents.
+- Known breaches so far are in `mistakes.md` (M4, M8). The reflection states which forecasts are contaminated.
+
+## 11. Freeze and loops
+
+- Loop A, on generated data only. Tune generator, thresholds and mutation test. Score on fresh seeds and on generator variants held out from tuning. Stop when rates are written down, or after 3 rounds. Done 12 Nov 2026: 3 rounds plus a confirmation run, then frozen, then scored once on held-out data (`mutation_results/loop_a_log.md`).
+- Loop B, run, find a mistake, log it, change a rule or tool, rerun. Keep every version. Stop after 3 rounds or a run with no new mistakes.
+- Freeze. All rules, thresholds, the primary outcome and the verdict rule are fixed before any real-data run.
+- Loop C, on real data. Reruns of the same frozen setup, up to 5 per dataset. Disagreements go to `mistakes.md`, not to a patch.
+- Loop D. The reflection is checked against `mistakes.md` and the results. Every claim points to a logged item.
+
+## 12. Test beds and evidence
+
+- `src/03_make_data.py` (library `src/my_analysis/datagen.py`). Generated experiments with a known true effect.
+- `src/04_run_checks.py` and `tests/`. The checks and 53 tests of them (`docs/test_bed.md`).
+- Seeded mistakes in `seeded_mistakes.md`, injected by `src/05_mutation_test.py`, which records detection and false alarms.
+- Real data. Hillstrom (main), Cookie Cats (second). Downloaded by script, not shipped. See `data/README.md`.
+- Hand recomputation of one headline number without the agent.
+- `mistakes.md`, `reflection.md`, `README.md`.
+
+## 13. Models, logging, tools
+
+- Tool. Claude Code (2.1.318), model Claude Sonnet 5.5, plan mode first, approve every action. Model and version are logged for every output.
+- The brief names OpenCode. Claude Code is used instead, and the professor has approved it. The datasets are public and hold no personal data.
+- Planning help came from a separate Claude chat. No data was shared with it, except where `mistakes.md` says otherwise (M4).
+
+## 14. Known limits
+
+- Cookie Cats has no covariates, so its second estimator is the same estimator and check 2 only recomputes. Its balance test is not applicable.
+- The checks read the same CSV as the analyst. A file that is wrong from the start (labels swapped in the data, S1b) passes. Only the expectation gap can show it.
+- Interpretation beyond what check 5 reads (reasoning, causal wording) is covered by the auditor, whose flags do not change the verdict.
+- The generator is my own. Held-out generator variants reduce the risk of tuning to it. They do not remove it.
+- The thresholds were tuned on my own generator and frozen. The held-out figures in section 9 are the evidence, and they are still generated data.
+- An arm-size imbalance of 2 points (52/48) is below what the sourced sample-ratio threshold can see at 600 to 5,000 customers (about 15% power at 3,000). Detection is 15% to 18% at that level, 82% at 55/45 and 99% at 60/40.
+- On held-out generated data about 5% of clean experiments end NOT VERIFIED (1.7% on the tuning data), up to 8.8% for the heavy-tailed variant. Expect roughly one clean real-data run in twenty to be flagged.
+- Check 2 cannot see a negated estimate that is within 0.01 SE of zero. Check 5 misses about 0.3% of single changed numbers, where the new value coincides with a neighbouring number on a near-zero gap.
+
+## 15. Change log
+
+- v1, Thu 12 Nov 2026. First full version.
+- v1.1, Thu 12 Nov 2026. Claude Code approved. Check 1 gains a balance test and is renamed. Sign clause removed from check 2. Check 6 uses a gap rule. Check 4 gains the checksum. Check 5 gains the verdict word and direction words. Held-out generator variants added. Gate enforcement added.
+- v1.2, Thu 12 Nov 2026. Emil confirmed the primary outcomes, covariates, subgroup, number of runs and the section 9 thresholds.
+- v1.3, Thu 12 Nov 2026. P4 built and Loop A run (`docs/loop_a_protocol.md`, `mutation_results/loop_a_log.md`). Script names are numbered (`03_make_data`, `04_run_checks`, `05_mutation_test`, `06_freeze_thresholds`) and the verdict rule is `src/my_analysis/verdict.py`. Checks 2, 3 and 6 run on every reported outcome, not only the primary. Check 2 also compares the reported SE with the recomputed HC2 SE. Check 3 also tests that the analyst's p follows from its estimate and SE. Check 4 uses a row manifest in `results/analysis.json`. Check 5 matches numbers in the form written and, on a line naming one arm and one outcome, only against that arm's and outcome's numbers (a coincidence with another number had hidden 3.4% of changed numbers; now 0.28%), and its verdict word comes from the rule over the other checks plus its own tests. Check 6 takes the percentile from the control arm (a pooled percentile hid extreme values it had itself raised; detection of S5 15% to 100%); gap 1.0 kept; the keep-half alternative was tested and rejected. Tuned: balance test fails at p < 0.01 (was 0.001), estimator gap 0.5 SE (was 1.0). Thresholds frozen, SHA-256 `61e5dba8ee0d4a9ba67b23ef7040e9a3b9c05b5a26f68bf3cada7b545fee8e53`. Held-out scoring done once.
