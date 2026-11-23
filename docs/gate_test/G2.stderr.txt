@@ -1,0 +1,2 @@
+"Use the Agent tool with subagent_type "…" was read as a value of --disallowedTools, not as a prompt · put a prompt before --disallowedTools or after --
+Error: Input must be provided either through stdin or as a prompt argument when using --print
