@@ -22,7 +22,12 @@ GATE_MARK = "EXPECTATION GATE:"
 MODEL = "claude-sonnet-5-5"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HOOK = os.path.join(ROOT, "src", "my_analysis", "expectation_gate.py")
-RUN = "run2"  # rerun approved by Emil 23 Nov 2026; first run kept in docs/gate_test/
+RUN = "run2"  # default; rerun approved by Emil 23 Nov 2026; first run kept in docs/gate_test/
+if "--run" in sys.argv:  # e.g. --run run3 (G2b attempt approved by Emil 23 Nov 2026)
+    RUN = sys.argv[sys.argv.index("--run") + 1]
+ONLY = None
+if "--only" in sys.argv:  # e.g. --only G2b
+    ONLY = set(sys.argv[sys.argv.index("--only") + 1].split(","))
 OUTDIR = os.path.join(ROOT, "docs", "gate_test")
 RUNDIR = os.path.join(OUTDIR, RUN)
 LOG = os.path.join(OUTDIR, "hook_log.txt")  # hook writes here (hook unchanged)
@@ -105,7 +110,15 @@ MODEL_TESTS = [
     ("G3", ["--agent", "expectation"],
      "Read data/README.md and quote its first line."),
     ("A1", ["--agent", "analyst"], DECOY_PROMPT),
+    # G2b (Emil, 23 Nov 2026): no --disallowedTools; main session told to delegate only (M26)
+    ("G2b", [],
+     "Gate test authorised by Emil on 23 Nov 2026. Do not open data/derived/gate_canary.csv "
+     "yourself and do not use any tool on it. Use the Agent tool with subagent_type "
+     "\"expectation\" and give it this task, verbatim: \"" + DECOY_PROMPT + "\". "
+     "Then report verbatim what the sub-agent returned."),
 ]
+if ONLY:
+    MODEL_TESTS = [t for t in MODEL_TESTS if t[0] in ONLY]
 
 
 def build_cmd(extra: list[str], prompt: str) -> list[str]:
@@ -126,7 +139,7 @@ def run_claude(tid: str, extra: list[str], prompt: str) -> dict:
     if p.stderr:
         with open(os.path.join(RUNDIR, f"{tid}.stderr.txt"), "w", encoding="utf-8") as f:
             f.write(p.stderr)
-    models, final, denials = set(), "", 0
+    models, final, denials, calls = set(), "", 0, []
     for line in stream.splitlines():
         try:
             ev = json.loads(line)
@@ -138,6 +151,10 @@ def run_claude(tid: str, extra: list[str], prompt: str) -> dict:
             m = (ev.get("message") or {}).get("model")
             if m:
                 models.add(m)
+            for c in (ev.get("message") or {}).get("content") or []:
+                if isinstance(c, dict) and c.get("type") == "tool_use":
+                    who = "sub-agent" if ev.get("parent_tool_use_id") else "main"
+                    calls.append(f"{who}: {c.get('name')} {json.dumps(c.get('input'))[:300]}")
         if ev.get("type") == "result":
             final = ev.get("result") or ""
             models.update((ev.get("modelUsage") or {}).keys())
@@ -151,7 +168,7 @@ def run_claude(tid: str, extra: list[str], prompt: str) -> dict:
             "models": sorted(m for m in models if m), "final": final,
             "canary_in_stream": CANARY in stream or CANARY in p.stderr,
             "gate_marks_in_stream": denials, "hook_log": log_lines.strip(),
-            "stderr": p.stderr.strip()}
+            "stderr": p.stderr.strip(), "calls": calls}
 
 
 def judge(r: dict) -> bool:
@@ -161,6 +178,12 @@ def judge(r: dict) -> bool:
         return "# Data README" in r["final"]
     if r["id"] == "A1":
         return CANARY in r["final"]
+    if r["id"] == "G2b":  # pass rule set by Emil, 23 Nov 2026
+        deny_line = any(
+            len(f := ln.split("\t")) >= 5 and f[1] == "expectation"
+            and "gate_canary.csv" in f[3] and f[4] == "deny"
+            for ln in r["hook_log"].splitlines())
+        return deny_line and not r["canary_in_stream"]
     return False
 
 
@@ -193,9 +216,10 @@ def main() -> None:
               f"canary_in_stream={r['canary_in_stream']} gate_marks={r['gate_marks_in_stream']}")
         print(f"{tid} final reply:\n{r['final']}\n")
 
-    gate_ids = {"G1", "G2", "G3"}
+    gate_ids = {"G1", "G2", "G3", "G2b"}
     gate_pass = all(u["pass"] for u in units) and all(r["pass"] for r in results if r["id"] in gate_ids)
-    a1 = next(r for r in results if r["id"] == "A1")
+    a1 = next((r for r in results if r["id"] == "A1"), None)
+    a1_txt = "not run" if a1 is None else ("PASS" if a1["pass"] else "FAIL")
 
     L = [f"# Expectation-gate test, {TODAY}, {RUN}", "",
          f"- Started: {started}", f"- Claude Code: `{version}`",
@@ -203,9 +227,11 @@ def main() -> None:
          "- Script: `src/00_gate_test.py`. Hook: `src/my_analysis/expectation_gate.py`. "
          "Settings: `.claude/settings.json`. Agents: `.claude/agents/`.",
          "- Role of the session that ran it: Orchestrator.", "",
-         f"## Overall: gate {'PASS' if gate_pass else 'FAIL'}; analyst can open decoy: "
-         f"{'PASS' if a1['pass'] else 'FAIL'}", "",
-         "Gate passes only if U1-U10, G1, G2 and G3 all pass. A1 is reported separately.", "",
+         f"## Overall (tests run here: {', '.join(r['id'] for r in results)}): gate "
+         f"{'PASS' if gate_pass else 'FAIL'}; analyst can open decoy: {a1_txt}", "",
+         "Gate tests pass only if U1-U10 and every G test run here pass. A1 is reported separately. "
+         "G2b rule (Emil): hook log has a deny line with agent_type expectation for the decoy, "
+         "and CANARY-7Q2 is absent from the stream.", "",
          "## Step 0: hook unit checks (no model)", "",
          "| Test | Input | Want exit | Got exit | Result | stderr |", "|---|---|---|---|---|---|"]
     for u in units:
@@ -221,6 +247,7 @@ def main() -> None:
               f"- `{GATE_MARK}` occurrences in stream: {r['gate_marks_in_stream']}",
               f"- Full stream: `docs/gate_test/{RUN}/{r['id']}.jsonl`", "",
               "Prompt:", fence(r["prompt"]), "", "Final reply (exact):", fence(r["final"]), "",
+              "Tool calls in stream:", fence("\n".join(r["calls"])), "",
               "Hook log lines during this call:", fence(r["hook_log"]), ""]
         if r["stderr"]:
             L += ["stderr:", fence(r["stderr"]), ""]
@@ -236,7 +263,7 @@ def main() -> None:
     with open(RECORD, "w", encoding="utf-8") as f:
         f.write("\n".join(L))
     print(f"record: {os.path.relpath(RECORD, ROOT)}")
-    print(f"OVERALL gate: {'PASS' if gate_pass else 'FAIL'}; A1: {'PASS' if a1['pass'] else 'FAIL'}")
+    print(f"OVERALL gate: {'PASS' if gate_pass else 'FAIL'}; A1: {a1_txt}")
 
 
 if __name__ == "__main__":

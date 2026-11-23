@@ -1,6 +1,6 @@
 # Seeded mistakes
 
-The catalogue of mistakes that `src/mutation_test.py` injects into a clean experiment to test the checks. Version 1, Thu 12 Nov 2026. Started with four, plus three added on 12 Nov (S5 for check 6, S6 and S7 for check 5).
+The catalogue of mistakes that `src/05_mutation_test.py` injects into a clean experiment to test the checks. Version 1, Thu 12 Nov 2026. Started with four, plus three added on 12 Nov (S5 for check 6, S6 and S7 for check 5).
 
 Types are data, design, analysis and interpretation, the same four used to tag entries in `mistakes.md`.
 

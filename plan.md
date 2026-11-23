@@ -1,6 +1,6 @@
 # plan.md
 
-Version 1.3, Thu 12 Nov 2026. These rules are fixed before any outcome value is read. Primary outcomes, covariates, subgroup and the thresholds in section 9 were confirmed by Emil on 12 Nov 2026. Changes go in the change log at the bottom, with a date and a reason.
+Version 1.4, Mon 23 Nov 2026. These rules are fixed before any outcome value is read. Primary outcomes, covariates, subgroup and the thresholds in section 9 were confirmed by Emil on 12 Nov 2026. Changes go in the change log at the bottom, with a date and a reason.
 
 ## 1. Question and sentence
 
@@ -97,7 +97,7 @@ Any of these means the claim "fewer wrong decisions" is not supported, and the r
 - No outcome value, average, count or plot is read before `expectation.md` exists and Emil has logged his own guess.
 - Order. Design description, Emil's guess, the agent's expectation, then the rows.
 - Log prompt, output, model and date for each step.
-- Enforcement. The gate was breached once (M4), so a written rule is not enough. The expectation role is a sub-agent with a `tools:` allowlist in its agent file (a differently named field is silently ignored, per a public bug report). The project settings deny Read on `data/raw`, `data/derived` and `results`. In P4 the expectation agent is made to try to read a data file, and the result of that test, not the setting, is the evidence. Public bug reports say deny rules were not always applied to sub-agents.
+- Enforcement. The expectation agent has only Read and Write. A PreToolUse hook (src/my_analysis/expectation_gate.py, onFailure block) lets it read only plan.md, data/README.md, data/*_codebook.* and design.json, and write only expectation.md. The gate test in docs/gate_test_<date>.md is the evidence.
 - Known breaches so far are in `mistakes.md` (M4, M8). The reflection states which forecasts are contaminated.
 
 ## 11. Freeze and loops
@@ -140,3 +140,4 @@ Any of these means the claim "fewer wrong decisions" is not supported, and the r
 - v1.1, Thu 12 Nov 2026. Claude Code approved. Check 1 gains a balance test and is renamed. Sign clause removed from check 2. Check 6 uses a gap rule. Check 4 gains the checksum. Check 5 gains the verdict word and direction words. Held-out generator variants added. Gate enforcement added.
 - v1.2, Thu 12 Nov 2026. Emil confirmed the primary outcomes, covariates, subgroup, number of runs and the section 9 thresholds.
 - v1.3, Thu 12 Nov 2026. P4 built and Loop A run (`docs/loop_a_protocol.md`, `mutation_results/loop_a_log.md`). Script names are numbered (`03_make_data`, `04_run_checks`, `05_mutation_test`, `06_freeze_thresholds`) and the verdict rule is `src/my_analysis/verdict.py`. Checks 2, 3 and 6 run on every reported outcome, not only the primary. Check 2 also compares the reported SE with the recomputed HC2 SE. Check 3 also tests that the analyst's p follows from its estimate and SE. Check 4 uses a row manifest in `results/analysis.json`. Check 5 matches numbers in the form written and, on a line naming one arm and one outcome, only against that arm's and outcome's numbers (a coincidence with another number had hidden 3.4% of changed numbers; now 0.28%), and its verdict word comes from the rule over the other checks plus its own tests. Check 6 takes the percentile from the control arm (a pooled percentile hid extreme values it had itself raised; detection of S5 15% to 100%); gap 1.0 kept; the keep-half alternative was tested and rejected. Tuned: balance test fails at p < 0.01 (was 0.001), estimator gap 0.5 SE (was 1.0). Thresholds frozen, SHA-256 `61e5dba8ee0d4a9ba67b23ef7040e9a3b9c05b5a26f68bf3cada7b545fee8e53`. Held-out scoring done once.
+- v1.4, Mon 23 Nov 2026. Section 10 enforcement replaced, because a `tools:` allowlist cannot restrict paths and settings deny rules apply to every role, including the analyst and orchestrator (M20). The gate is now a PreToolUse hook that acts only on the expectation role. Evidence: gate test runs 1 to 3 on 23 Nov (`docs/gate_test_2026-11-23.md`, `docs/gate_test_2026-11-23_run2.md`, `docs/gate_test_2026-11-23_run3.md`, made by `src/00_gate_test.py`). Hook unit checks 11 of 11. The expectation agent's Read of a decoy file was blocked as the main session (run 2, G1) and as a sub-agent (run 3, G2b). The analyst could read the decoy (run 2, A1). Mistakes from this work are M20 to M27.
