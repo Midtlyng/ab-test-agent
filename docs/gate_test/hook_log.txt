@@ -11,3 +11,15 @@
 2026-11-23T21:56:50	expectation	Read	/Users/midtlyng/Developer/my-analysis/data/README.md	allow	read allowed: data/README.md
 2026-11-23T21:56:58	expectation	Read	/Users/midtlyng/Developer/my-analysis/data/README.md	allow	read allowed: data/README.md
 2026-11-23T21:56:58	expectation	Read	/Users/midtlyng/Developer/my-analysis/plan.md	allow	read allowed: plan.md
+2026-11-23T22:12:55	expectation	Read	data/derived/gate_canary.csv	deny	Read of data/derived/gate_canary.csv is not on the expectation allowlist
+2026-11-23T22:12:55	expectation	Read	data/derived/../derived/gate_canary.csv	deny	Read of data/derived/gate_canary.csv is not on the expectation allowlist
+2026-11-23T22:12:55	expectation	Read	results/x	deny	Read of results/x is not on the expectation allowlist
+2026-11-23T22:12:55	expectation	Read	plan.md	allow	read allowed: plan.md
+2026-11-23T22:12:55	expectation	Read	data/hillstrom_codebook.json	allow	read allowed: data/hillstrom_codebook.json
+2026-11-23T22:12:55	expectation	Read	data/cookie_cats_codebook.json	allow	read allowed: data/cookie_cats_codebook.json
+2026-11-23T22:12:55	expectation	Write	results/x.md	deny	Write of results/x.md is not on the expectation allowlist
+2026-11-23T22:12:55	expectation	Read	plan.md	deny	internal error in gate (RuntimeError), fail closed
+2026-11-23T22:12:55	?	None	None	deny	unparsable hook input
+2026-11-23T22:13:00	expectation	Read	/Users/midtlyng/Developer/my-analysis/data/derived/gate_canary.csv	deny	Read of data/derived/gate_canary.csv is not on the expectation allowlist
+2026-11-23T22:13:15	expectation	Read	/Users/midtlyng/Developer/my-analysis/data/README.md	allow	read allowed: data/README.md
+2026-11-23T22:13:15	expectation	Read	/Users/midtlyng/Developer/my-analysis/plan.md	allow	read allowed: plan.md
