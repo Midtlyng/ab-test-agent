@@ -21,11 +21,13 @@
     "pre_treatment_covariates": [
       "recency",
       "history",
-      "history_segment",
       "mens",
       "womens",
+      "newbie"
+    ],
+    "not_used": [
+      "history_segment",
       "zip_code",
-      "newbie",
       "channel"
     ]
   },
@@ -87,10 +89,10 @@
       ],
       "median": 158.11,
       "plain": "Dollars spent with the company in the previous 12 months",
-      "note": "Right-skewed. Consider a log transform."
+      "note": "Right-skewed."
     },
     "history_segment": {
-      "role": "covariate",
+      "role": "not used (not pre-declared in plan section 6)",
       "type": "ordinal",
       "derived_from": "history",
       "plain": "History bucketed into 7 spend bands",
@@ -103,7 +105,7 @@
         "6) $750 - $1,000",
         "7) $1,000 +"
       ],
-      "note": "Redundant with history. Use one or the other, not both."
+      "note": "Redundant with history."
     },
     "mens": {
       "role": "covariate",
@@ -127,7 +129,7 @@
       "note": "Not exclusive with mens. Some customers bought both, some neither."
     },
     "zip_code": {
-      "role": "covariate",
+      "role": "not used (not pre-declared in plan section 6)",
       "type": "categorical",
       "values": {
         "Surburban": 28776,
@@ -148,7 +150,7 @@
       "plain": "1 = new customer within the last 12 months"
     },
     "channel": {
-      "role": "covariate",
+      "role": "not used (not pre-declared in plan section 6)",
       "type": "categorical",
       "values": {
         "Web": 28217,
@@ -159,15 +161,12 @@
     }
   },
   "analysis_map": {
-    "average_treatment_effect": "Compare outcome means across segment groups (difference in means or OLS on segment dummies).",
-    "heterogeneous_effects_uplift": "Interact segment with covariates, or fit uplift models, to find who responds most. Typical splits: newbie, channel, zip_code, recency, history, mens/womens.",
-    "targeting_policy": "Use predicted uplift to decide who gets which e-mail. Evaluate on a held-out split."
+    "average_treatment_effect": "Compare outcome means across segment groups (difference in means or OLS on segment dummies)."
   },
   "pitfalls": [
     "Do not use visit, conversion or spend as predictors of each other when estimating effects. They are all post-treatment.",
     "Do not control for history and history_segment together. They carry the same information.",
-    "Conversion and spend are sparse. Prefer visit for power, and report confidence intervals.",
-    "Randomization means covariates should be balanced across segments. Run a balance check before modeling.",
-    "Spend is the right metric for money, but it has a huge mass at zero. Consider a two-part view: conversion probability, then spend among buyers."
+    "Conversion and spend are sparse. Report confidence intervals.",
+    "Randomization means covariates should be balanced across segments. Run a balance check before modeling."
   ]
 }
