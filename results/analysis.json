@@ -1,0 +1,218 @@
+{
+  "balance": {
+    "history": {
+      "mean_control": 240.8826532432179,
+      "std_diff": {
+        "Mens E-Mail": 0.00761286832154239,
+        "Womens E-Mail": 0.006510722458553667
+      }
+    },
+    "mens": {
+      "mean_control": 0.5532244438186427,
+      "std_diff": {
+        "Mens E-Mail": -0.0045823256374879625,
+        "Womens E-Mail": -0.008630731202832915
+      }
+    },
+    "newbie": {
+      "mean_control": 0.5019712756969867,
+      "std_diff": {
+        "Mens E-Mail": -0.0008918953696535328,
+        "Womens E-Mail": 0.0025567009140795606
+      }
+    },
+    "recency": {
+      "mean_control": 5.749694921618324,
+      "std_diff": {
+        "Mens E-Mail": 0.006831532454259954,
+        "Womens E-Mail": 0.005180013205688683
+      }
+    },
+    "womens": {
+      "mean_control": 0.5476391626771802,
+      "std_diff": {
+        "Mens E-Mail": 0.007588929691887142,
+        "Womens E-Mail": 0.004946313992582152
+      }
+    }
+  },
+  "constants": {
+    "alpha": 0.05,
+    "ci_level": 95
+  },
+  "design_echo": {
+    "control_label": "No E-Mail",
+    "covariates": [
+      "recency",
+      "history",
+      "mens",
+      "womens",
+      "newbie"
+    ],
+    "primary_outcome": "conversion",
+    "treatment_labels": [
+      "Mens E-Mail",
+      "Womens E-Mail"
+    ]
+  },
+  "headline": {
+    "arm": "Mens E-Mail",
+    "outcome": "conversion"
+  },
+  "outcomes": {
+    "conversion": {
+      "arms": {
+        "Mens E-Mail": {
+          "ci_high": 0.008609884013999603,
+          "ci_low": 0.005000129025231786,
+          "estimate": 0.006805006519615695,
+          "mean_arm": 0.01253109306800582,
+          "mean_control": 0.005726086548390125,
+          "n_arm": 21307,
+          "n_control": 21306,
+          "p": 1.4712093247956464e-13,
+          "relative_change": 1.188421876286328,
+          "se": 0.0009208727857351216
+        },
+        "Womens E-Mail": {
+          "ci_high": 0.004723474953999957,
+          "ci_low": 0.0014986400681705587,
+          "estimate": 0.003111057511085258,
+          "mean_arm": 0.008837144059475383,
+          "mean_control": 0.005726086548390125,
+          "n_arm": 21387,
+          "n_control": 21306,
+          "p": 0.00015580695663629474,
+          "relative_change": 0.5433130436982172,
+          "se": 0.0008226770775551195
+        }
+      },
+      "role": "primary",
+      "type": "binary"
+    },
+    "spend": {
+      "arms": {
+        "Mens E-Mail": {
+          "ci_high": 1.0545051828602898,
+          "ci_low": 0.48514912892878365,
+          "estimate": 0.7698271558945368,
+          "mean_arm": 1.422616511005773,
+          "mean_control": 0.6527893551112361,
+          "n_arm": 21307,
+          "n_control": 21306,
+          "p": 1.1571368879646326e-07,
+          "relative_change": 1.1792887703620063,
+          "se": 0.14524656024868676
+        },
+        "Womens E-Mail": {
+          "ci_high": 0.6798599246559653,
+          "ci_low": 0.16896450721722805,
+          "estimate": 0.4244122159365967,
+          "mean_arm": 1.0772015710478329,
+          "mean_control": 0.6527893551112361,
+          "n_arm": 21387,
+          "n_control": 21306,
+          "p": 0.0011284596637324694,
+          "relative_change": 0.6501518638646863,
+          "se": 0.13033285852919116
+        }
+      },
+      "role": "secondary",
+      "type": "numeric"
+    },
+    "visit": {
+      "arms": {
+        "Mens E-Mail": {
+          "ci_high": 0.08322578181821197,
+          "ci_low": 0.06995334548485052,
+          "estimate": 0.07658956365153125,
+          "mean_arm": 0.18275684047496127,
+          "mean_control": 0.10616727682343002,
+          "n_arm": 21307,
+          "n_control": 21306,
+          "p": 2.7404293498294887e-113,
+          "relative_change": 0.721404616781399,
+          "se": 0.0033858878117283653
+        },
+        "Womens E-Mail": {
+          "ci_high": 0.051572535810630676,
+          "ci_low": 0.03889367736347529,
+          "estimate": 0.045233106587052985,
+          "mean_arm": 0.151400383410483,
+          "mean_control": 0.10616727682343002,
+          "n_arm": 21387,
+          "n_control": 21306,
+          "p": 1.9318565617797837e-44,
+          "relative_change": 0.4260550702669102,
+          "se": 0.003234462099090751
+        }
+      },
+      "role": "secondary",
+      "type": "binary"
+    }
+  },
+  "rows": {
+    "n_file": 64000,
+    "n_groups": 3,
+    "n_used": 64000,
+    "positions_sha256": "ce276458f9683b2c6c45b451f802d2ad5b914ab553330e85cc87e9cc131ebd54"
+  },
+  "subgroup": {
+    "levels": {
+      "0": {
+        "Mens E-Mail": {
+          "ci_high": 0.0089900843893504,
+          "ci_low": 0.0034235718961014763,
+          "estimate": 0.006206828142725938,
+          "mean_arm": 0.013934657753507202,
+          "mean_control": 0.007727829610781264,
+          "n_arm": 10621,
+          "n_control": 10611,
+          "p": 1.2377111813573439e-05,
+          "relative_change": 0.8031787002739625,
+          "se": 0.001420054791097404
+        },
+        "Womens E-Mail": {
+          "ci_high": 0.0033568190168355274,
+          "ci_low": -0.001493201129964321,
+          "estimate": 0.0009318089434356032,
+          "mean_arm": 0.008659638554216868,
+          "mean_control": 0.007727829610781264,
+          "n_arm": 10624,
+          "n_control": 10611,
+          "p": 0.45138068546197085,
+          "relative_change": 0.12057834998530714,
+          "se": 0.001237272772626484
+        }
+      },
+      "1": {
+        "Mens E-Mail": {
+          "ci_high": 0.009697632130629491,
+          "ci_low": 0.005094368728262575,
+          "estimate": 0.007396000429446033,
+          "mean_arm": 0.011136065880591428,
+          "mean_control": 0.0037400654511453952,
+          "n_arm": 10686,
+          "n_control": 10695,
+          "p": 3.013263664087872e-10,
+          "relative_change": 1.9775056148231331,
+          "se": 0.0011743234668281843
+        },
+        "Womens E-Mail": {
+          "ci_high": 0.007399826735567261,
+          "ci_low": 0.0031447566611292185,
+          "estimate": 0.00527229169834824,
+          "mean_arm": 0.009012357149493635,
+          "mean_control": 0.0037400654511453952,
+          "n_arm": 10763,
+          "n_control": 10695,
+          "p": 1.1915944924894911e-06,
+          "relative_change": 1.4096789928458604,
+          "se": 0.001085497006067839
+        }
+      }
+    },
+    "outcome": "conversion",
+    "variable": "newbie"
+  }
+}
