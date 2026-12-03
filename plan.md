@@ -1,6 +1,6 @@
 # plan.md
 
-Version 1.4, Mon 23 Nov 2026. These rules are fixed before any outcome value is read. Primary outcomes, covariates, subgroup and the thresholds in section 9 were confirmed by Emil on 12 Nov 2026. Changes go in the change log at the bottom, with a date and a reason.
+Version 1.5, Thu 3 Dec 2026. These rules are fixed before any outcome value is read. Primary outcomes, covariates, subgroup and the thresholds in section 9 were confirmed by Emil on 12 Nov 2026. Changes go in the change log at the bottom, with a date and a reason.
 
 ## 1. Question and sentence
 
@@ -18,7 +18,7 @@ For small online shops with no data scientist, we expect fewer wrong decisions f
 - Silent failures are the main risk. Code that runs but answers the wrong question is the typical agent failure (Galiani et al. 2026, Gu et al. 2024). The checks recompute from the raw file.
 - Expectation first. Analysts who form an expectation before they see the result verify better (Gu et al. 2024).
 - Pre-committed rules. The decision rule is fixed before results (Alizadeh et al. 2026).
-- One run is not enough. Estimates move between reruns (Bertran et al. 2026, Kohler et al. 2026). Real-data runs are repeated and the spread is reported.
+- One run is not enough. Estimates move between reruns (Bertran et al. 2026, Kohler et al. 2026). Real-data runs are repeated three times (section 9.4) and the differences are reported.
 
 ## 3. Scope
 
@@ -47,6 +47,15 @@ Roles are sub-agents of one Claude Code session. Hand-offs go through files.
 4. Verifiers. Run by the orchestrator. Write `verdict.json`.
 5. Auditor. Fresh session. Sees the analyst's code and write-up only. Checks the conclusion against section 8. Writes `audit.md`.
 6. Orchestrator (main session). Runs `src/04_run_checks.py --core-only`, applies the verdict rule, writes `report.md`, then runs all six checks (check 5 reads the report).
+
+Run folders (v1.5). The project root is the Hillstrom run folder. For run 1, `design.json`, `codebook.json`, `expectation.md`, `results/`, `choices.md`, `report.md`, `verdict.json` and `audit.md` sit at the root. Run 2 writes only under `runs/autonomous/`. The rerun writes only under `runs/sonnet/`.
+
+Runs and approval (v1.5).
+- Graded runs (expectation, analyst run 1 step by step, auditor): plan mode first, approve every action.
+- Building and fixing (scripts, tests, format fixes, docs): acceptEdits mode. Emil reviews the diff before each commit.
+- `git commit`, `git push` and `gh` always ask. Writes to `data/raw/` are denied. This is encoded in `.claude/settings.json`. Its default mode approves every action, so build sessions are started in acceptEdits mode by hand.
+- Run 2 is autonomous: one prompt, full flow, acceptEdits, writes limited to `runs/autonomous/`.
+- Rerun: one autonomous run in a fresh session with Sonnet 5.5, in `runs/sonnet/`.
 
 ## 6. Analysis spec
 
@@ -86,7 +95,7 @@ Measured on generated experiments with held-out seeds and held-out generator var
 1. Detection. The checks catch fewer than 75% of the detectable seeded mistakes (`seeded_mistakes.md`).
 2. False alarms. More than 10% of clean experiments end NOT VERIFIED.
 3. Truth. Among clean experiments reported VERIFIED, the 95% interval misses the true effect in more than 10% (5% is expected by chance).
-4. Real data. Five reruns of the frozen setup on one dataset do not agree on the verdict and on the sign of the headline.
+4. Real data (v1.5, written before any real-data run). The three planned Hillstrom runs (run 1 step by step with Opus 5.5, run 2 autonomous with Opus 5.5, the rerun autonomous with Sonnet 5.5) do not agree on (1) the verdict and (2) the sign of the headline conversion effect for each e-mail arm versus No E-Mail. Or Emil's hand recomputation, done without the agent, does not match run 1's headline estimate to the reported precision. Any disagreement counts as the plan being wrong on stability. It is reported in `docs/run_comparison.md` and the reflection, not fixed. Limit: three runs are fewer than five and mix run mode and model. So agreement is weaker evidence than five identical reruns, and a disagreement cannot be pinned on mode or model alone.
 
 Status on generated data, held-out seeds and variants, thresholds frozen, scored once on 12 Nov 2026 (`mutation_results/heldout_summary.md`). 1. Detection: 96.7% over the detectable set, but **S4a (arm sizes off) is 66.7%, below 75%**: the 52/48 level is below what the sourced threshold can see. 2. False alarms: 5.2% of 400 clean experiments (1.7% on the tuning data). 3. Truth: the interval misses in 6.4% of VERIFIED clean arm comparisons. 4. Real data: not yet run.
 
@@ -105,7 +114,7 @@ Any of these means the claim "fewer wrong decisions" is not supported, and the r
 - Loop A, on generated data only. Tune generator, thresholds and mutation test. Score on fresh seeds and on generator variants held out from tuning. Stop when rates are written down, or after 3 rounds. Done 12 Nov 2026: 3 rounds plus a confirmation run, then frozen, then scored once on held-out data (`mutation_results/loop_a_log.md`).
 - Loop B, run, find a mistake, log it, change a rule or tool, rerun. Keep every version. Stop after 3 rounds or a run with no new mistakes.
 - Freeze. All rules, thresholds, the primary outcome and the verdict rule are fixed before any real-data run.
-- Loop C, on real data. Reruns of the same frozen setup, up to 5 per dataset. Disagreements go to `mistakes.md`, not to a patch.
+- Loop C, on real data. The three runs in section 9.4 (Hillstrom). Disagreements go to `mistakes.md`, not to a patch.
 - Loop D. The reflection is checked against `mistakes.md` and the results. Every claim points to a logged item.
 
 ## 12. Test beds and evidence
@@ -113,13 +122,14 @@ Any of these means the claim "fewer wrong decisions" is not supported, and the r
 - `src/03_make_data.py` (library `src/my_analysis/datagen.py`). Generated experiments with a known true effect.
 - `src/04_run_checks.py` and `tests/`. The checks and 53 tests of them (`docs/test_bed.md`).
 - Seeded mistakes in `seeded_mistakes.md`, injected by `src/05_mutation_test.py`, which records detection and false alarms.
-- Real data. Hillstrom (main), Cookie Cats (second). Downloaded by script, not shipped. See `data/README.md`.
+- Real data. Hillstrom (main), Cookie Cats (second, optional from v1.5). Downloaded by script, not shipped. See `data/README.md`.
 - Hand recomputation of one headline number without the agent.
 - `mistakes.md`, `reflection.md`, `README.md`.
 
 ## 13. Models, logging, tools
 
-- Tool. Claude Code (2.1.318), model Claude Sonnet 5.5, plan mode first, approve every action. Model and version are logged for every output.
+- Tool. Claude Code (2.1.318 at v1, 2.1.335 on 3 Dec 2026). Plan mode and approval as in section 5 (v1.5). Model and version are logged for every output.
+- Models (v1.5). Claude Opus 5.5 for all roles in runs 1 and 2. Claude Sonnet 5.5 only for the rerun. This replaces "model Claude Sonnet 5.5, plan mode first, approve every action" from v1 to v1.4.
 - The brief names OpenCode. Claude Code is used instead, and the professor has approved it. The datasets are public and hold no personal data.
 - Planning help came from a separate Claude chat. No data was shared with it, except where `mistakes.md` says otherwise (M4).
 
@@ -133,6 +143,8 @@ Any of these means the claim "fewer wrong decisions" is not supported, and the r
 - An arm-size imbalance of 2 points (52/48) is below what the sourced sample-ratio threshold can see at 600 to 5,000 customers (about 15% power at 3,000). Detection is 15% to 18% at that level, 82% at 55/45 and 99% at 60/40.
 - On held-out generated data about 5% of clean experiments end NOT VERIFIED (1.7% on the tuning data), up to 8.8% for the heavy-tailed variant. Expect roughly one clean real-data run in twenty to be flagged.
 - Check 2 cannot see a negated estimate that is within 0.01 SE of zero. Check 5 misses about 0.3% of single changed numbers, where the new value coincides with a neighbouring number on a near-zero gap.
+- Cookie Cats is optional (v1.5). If it is not done by Sat 5 Dec 2026, it is recorded here as a limit: one real dataset only.
+- Section 9.4 uses three runs that mix run mode and model, not five identical reruns (v1.5).
 
 ## 15. Change log
 
@@ -141,3 +153,13 @@ Any of these means the claim "fewer wrong decisions" is not supported, and the r
 - v1.2, Thu 12 Nov 2026. Emil confirmed the primary outcomes, covariates, subgroup, number of runs and the section 9 thresholds.
 - v1.3, Thu 12 Nov 2026. P4 built and Loop A run (`docs/loop_a_protocol.md`, `mutation_results/loop_a_log.md`). Script names are numbered (`03_make_data`, `04_run_checks`, `05_mutation_test`, `06_freeze_thresholds`) and the verdict rule is `src/my_analysis/verdict.py`. Checks 2, 3 and 6 run on every reported outcome, not only the primary. Check 2 also compares the reported SE with the recomputed HC2 SE. Check 3 also tests that the analyst's p follows from its estimate and SE. Check 4 uses a row manifest in `results/analysis.json`. Check 5 matches numbers in the form written and, on a line naming one arm and one outcome, only against that arm's and outcome's numbers (a coincidence with another number had hidden 3.4% of changed numbers; now 0.28%), and its verdict word comes from the rule over the other checks plus its own tests. Check 6 takes the percentile from the control arm (a pooled percentile hid extreme values it had itself raised; detection of S5 15% to 100%); gap 1.0 kept; the keep-half alternative was tested and rejected. Tuned: balance test fails at p < 0.01 (was 0.001), estimator gap 0.5 SE (was 1.0). Thresholds frozen, SHA-256 `61e5dba8ee0d4a9ba67b23ef7040e9a3b9c05b5a26f68bf3cada7b545fee8e53`. Held-out scoring done once.
 - v1.4, Mon 23 Nov 2026. Section 10 enforcement replaced, because a `tools:` allowlist cannot restrict paths and settings deny rules apply to every role, including the analyst and orchestrator (M20). The gate is now a PreToolUse hook that acts only on the expectation role. Evidence: gate test runs 1 to 3 on 23 Nov (`docs/gate_test_2026-11-23.md`, `docs/gate_test_2026-11-23_run2.md`, `docs/gate_test_2026-11-23_run3.md`, made by `src/00_gate_test.py`). Hook unit checks 11 of 11. The expectation agent's Read of a decoy file was blocked as the main session (run 2, G1) and as a sub-agent (run 3, G2b). The analyst could read the decoy (run 2, A1). Mistakes from this work are M20 to M27.
+- v1.5, Thu 3 Dec 2026. Decided by Emil after the status audit (`docs/status_2026-12-03.md`), before any real-data run.
+  - (a) Approval policy (section 5). Graded runs keep "approve every action". Building and fixing run in acceptEdits, with Emil reviewing the diff before each commit. `git commit`, `git push` and `gh` always ask, and writes to `data/raw/` are denied, in `.claude/settings.json`. Reason: the brief asks for an autonomous run, which v1.4 section 13 did not allow, and auto mode had been used without a plan entry (M28). Choices made in encoding it: the default mode is "default", because one settings file cannot hold two modes, so build sessions start in acceptEdits by hand. A Bash command can still write to `data/raw/`. AGENTS.md rule 1 and `chmod a-w data/raw` cover that.
+  - (b) Run 2 is autonomous: one prompt, full flow, acceptEdits, writes limited to `runs/autonomous/`. Reason: brief item (main analysis run twice, step by step and autonomous). How the write limit is enforced is still open.
+  - (c) Rerun: one autonomous run in a fresh session with Sonnet 5.5 in `runs/sonnet/`. The five reruns of section 9.4 are dropped. Reason: time before the 6 Dec deadline. Section 9.4 is replaced (see below).
+  - (d) The project root is the Hillstrom run folder, because the gate hook allows only the root `design.json` and `expectation.md`. AGENTS.md: the write list gains `design.json` and `codebook.json`, and the verifier path is corrected to `src/my_analysis/verifiers`.
+  - (e) Opus 5.5 for all roles in runs 1 and 2, and Sonnet 5.5 only for the rerun (section 13). Reason: the work is done in Opus 5.5, and a rerun with another model covers the brief item "fresh session or another model".
+  - (f) Cookie Cats is optional, only if everything else is done by Sat 5 Dec. Otherwise it is recorded as a limit (section 14). Reason: time.
+  - New section 9.4: the three runs must agree on the verdict and on the sign of the conversion effect per arm, and the hand recomputation must match run 1. The limit is stated there. Sections 2 and 11 are changed to match.
+  - Also: off-plan hints were removed from `data/hillstrom_codebook.json` (uplift, targeting, held-out splits, log transform, "prefer visit for power", the two-part view for spend, and covariates not in section 6, which are now marked "not used"). mistakes.md gains a title and M28.
+  - Open: whether runs 2 and 3 reuse run 1's expectation or the gate hook is changed for `runs/*/`.

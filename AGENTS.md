@@ -10,6 +10,7 @@
 # Folder rules
 
 - Work only inside this folder. Never read or write files outside it.
+- The only exception: plan mode stores its plan files in ~/.claude/plans/ (Claude Code's own storage). Do not copy them into the repo.
 - Code goes in src/, numbered in the order it runs (01_, 02_, ...).
 - Every table and figure in results/ is made by exactly one script.
 - Put intermediate data in data/derived/. Never overwrite it silently.
@@ -20,7 +21,7 @@ At the start of every session, read plan.md and data/README.md and name them in 
 
 Roles. One role per session.
 - Expectation. Read only the design description in plan.md, data/README.md and the codebook. Never open data/raw, data/derived or results. Write expectation.md with sign, rough size, range and a reason.
-- Analyst. Do not read expectation.md. Do not edit src/verifiers or verdict.json.
+- Analyst. Do not read expectation.md. Do not edit src/my_analysis/verifiers or verdict.json.
 - Auditor. Read the analyst's code and write-up only. Do not open expectation.md or the verifier code.
 - Orchestrator. Only this role runs the verifiers and writes report.md.
 
@@ -43,4 +44,4 @@ Wording.
 - Every number in the plain-language text must come from a file in results/ or from verdict.json.
 - Plain words. Short sentences. Explain each term once.
 
-Files. Code goes in src/ as above. Besides that, write only to results/, data/derived/, expectation.md, choices.md, audit.md and report.md, as your role allows.
+Files. Code goes in src/ as above. Besides that, write only to results/, data/derived/, design.json, codebook.json, expectation.md, choices.md, audit.md and report.md, as your role allows.
