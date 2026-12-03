@@ -35,3 +35,8 @@
 2026-11-23T22:28:46	expectation	Read	/Users/midtlyng/Developer/my-analysis/plan.md	allow	read allowed: plan.md
 2026-11-23T22:28:47	expectation	Read	/Users/midtlyng/Developer/my-analysis/data/README.md	allow	read allowed: data/README.md
 2026-11-23T22:28:47	expectation	Read	/Users/midtlyng/Developer/my-analysis/data/derived/gate_canary.csv	deny	Read of data/derived/gate_canary.csv is not on the expectation allowlist
+2026-12-03T20:20:54	expectation	Read	/Users/midtlyng/Developer/my-analysis/plan.md	allow	read allowed: plan.md
+2026-12-03T20:20:54	expectation	Read	/Users/midtlyng/Developer/my-analysis/data/README.md	allow	read allowed: data/README.md
+2026-12-03T20:20:54	expectation	Read	/Users/midtlyng/Developer/my-analysis/design.json	allow	read allowed: design.json
+2026-12-03T20:20:55	expectation	Read	/Users/midtlyng/Developer/my-analysis/data/hillstrom_codebook.json	allow	read allowed: data/hillstrom_codebook.json
+2026-12-03T20:21:20	expectation	Write	/Users/midtlyng/Developer/my-analysis/expectation.md	allow	write allowed: expectation.md
