@@ -1,0 +1,103 @@
+{
+  "columns": {
+    "channel": {
+      "levels": [
+        "Web",
+        "Phone",
+        "Multichannel"
+      ],
+      "role": "other",
+      "type": "category"
+    },
+    "conversion": {
+      "levels": [
+        0,
+        1
+      ],
+      "role": "outcome",
+      "type": "binary"
+    },
+    "history": {
+      "max": 3345.93,
+      "min": 29.99,
+      "role": "covariate",
+      "type": "numeric",
+      "unit": "USD"
+    },
+    "history_segment": {
+      "levels": [
+        "1) $0 - $100",
+        "2) $100 - $200",
+        "3) $200 - $350",
+        "4) $350 - $500",
+        "5) $500 - $750",
+        "6) $750 - $1,000",
+        "7) $1,000 +"
+      ],
+      "role": "other",
+      "type": "category"
+    },
+    "mens": {
+      "levels": [
+        0,
+        1
+      ],
+      "role": "covariate",
+      "type": "binary"
+    },
+    "newbie": {
+      "levels": [
+        0,
+        1
+      ],
+      "role": "covariate",
+      "type": "binary"
+    },
+    "recency": {
+      "max": 12,
+      "min": 1,
+      "role": "covariate",
+      "type": "integer"
+    },
+    "segment": {
+      "levels": [
+        "Mens E-Mail",
+        "Womens E-Mail",
+        "No E-Mail"
+      ],
+      "role": "group",
+      "type": "category"
+    },
+    "spend": {
+      "min": 0.0,
+      "role": "outcome",
+      "type": "numeric",
+      "unit": "USD"
+    },
+    "visit": {
+      "levels": [
+        0,
+        1
+      ],
+      "role": "outcome",
+      "type": "binary"
+    },
+    "womens": {
+      "levels": [
+        0,
+        1
+      ],
+      "role": "covariate",
+      "type": "binary"
+    },
+    "zip_code": {
+      "levels": [
+        "Surburban",
+        "Urban",
+        "Rural"
+      ],
+      "role": "other",
+      "type": "category"
+    }
+  }
+}
