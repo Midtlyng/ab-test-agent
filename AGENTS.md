@@ -44,4 +44,4 @@ Wording.
 - Every number in the plain-language text must come from a file in results/ or from verdict.json.
 - Plain words. Short sentences. Explain each term once.
 
-Files. Code goes in src/ as above. Besides that, write only to results/, data/derived/, design.json, codebook.json, expectation.md, choices.md, audit.md and report.md, as your role allows.
+Files. Code goes in src/ as above. Besides that, write only to results/, data/derived/, design.json, codebook.json, expectation.md, choices.md, audit.md, report.md and verdict_core.json, as your role allows.
