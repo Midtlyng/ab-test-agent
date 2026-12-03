@@ -30,7 +30,7 @@ If the user says assignment was not random (intake question 5, "I chose" or "not
 
 ## 4. The four features
 
-1. Expectation first. A fresh agent sees the design description only and writes sign, rough size and a range. Emil writes his own guess first. After the analysis the report states the gap.
+1. Expectation first. A fresh agent sees the design description only and writes sign, rough size and a range. Emil writes his own guess first, except for Hillstrom (v1.5, M4): there the expectation sub-agent's forecast is the only pre-data forecast. After the analysis the report states the gap.
 2. Analysis. Treatment effect, balance table, one pre-declared subgroup per dataset.
 3. Verification tools. Six deterministic scripts (section 7). Each returns pass, fail or not applicable, with numbers.
 4. Verdict rule. Section 8. It is code, not an LLM judgement.
@@ -103,8 +103,8 @@ Any of these means the claim "fewer wrong decisions" is not supported, and the r
 
 ## 10. Expectation gate
 
-- No outcome value, average, count or plot is read before `expectation.md` exists and Emil has logged his own guess.
-- Order. Design description, Emil's guess, the agent's expectation, then the rows.
+- No outcome value, average, count or plot is read before `expectation.md` exists and Emil has logged his own guess. For Hillstrom, `expectation.md` alone (v1.5, M4).
+- Order. Design description, Emil's guess, the agent's expectation, then the rows. For Hillstrom there is no separate guess by Emil (v1.5, M4).
 - Log prompt, output, model and date for each step.
 - Enforcement. The expectation agent has only Read and Write. A PreToolUse hook (src/my_analysis/expectation_gate.py, onFailure block) lets it read only plan.md, data/README.md, data/*_codebook.* and design.json, and write only expectation.md. The gate test in docs/gate_test_<date>.md is the evidence.
 - Known breaches so far are in `mistakes.md` (M4, M8). The reflection states which forecasts are contaminated.
@@ -165,3 +165,5 @@ Any of these means the claim "fewer wrong decisions" is not supported, and the r
   - Decided later on 3 Dec, after the open items were raised:
     - Runs 2 and 3 reuse run 1's `expectation.md` (and the root `design.json`). The gate hook is not changed. Reason: a forecast written after run 1 would be contaminated by its result.
     - The run 2 write limit is enforced by instruction and checked after the run: `git status --porcelain` must show changes only under `runs/autonomous/`. Any write outside it is logged in `mistakes.md`.
+    - No separate human forecast for Hillstrom. Reason: Emil has seen Hillstrom results before (M4), so his guess would not be a pre-data forecast. The expectation sub-agent gives the only pre-data forecast. Sections 4.1 and 10 and the AGENTS.md gate line are changed to match.
+    - Intake built as `src/07_intake.py` (library `src/my_analysis/intake.py`, tests `tests/test_intake.py`). It writes `design.json` and `codebook.json` at the root. The first question captures the business question in plain words, stored as `business_question` in `design.json`.

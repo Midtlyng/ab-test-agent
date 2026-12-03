@@ -26,7 +26,7 @@ Roles. One role per session.
 - Orchestrator. Only this role runs the verifiers and writes report.md.
 
 Gate.
-- No outcome value, average, count or plot before expectation.md exists and Emil has logged his own guess. If asked, refuse and name this rule.
+- No outcome value, average, count or plot before expectation.md exists and Emil has logged his own guess (for Hillstrom, expectation.md alone; plan §15 v1.5). If asked, refuse and name this rule.
 - If you see an outcome number by accident, stop and say so under the heading MISTAKE. Emil logs it.
 
 Silent failures.
