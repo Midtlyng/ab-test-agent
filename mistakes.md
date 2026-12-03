@@ -1,4 +1,8 @@
-Check 1: rules loaded, no mismatch. Model: Sonnet 5.5
+# mistakes.md
+
+Where the planner, the agent, the verifiers or I went wrong, how it was caught and what changed. Newest entries at the bottom.
+
+Check 1 (date not recorded): rules loaded, no mismatch. Model: Sonnet 5.5.
 
 ## Planning-phase entries (copied from journal, Thu 12 Nov 2026)
 
@@ -59,3 +63,5 @@ M25. Who: agent. Type: design (test). In gate test run 1, the G1 and A1 prompts 
 M26. Who: agent. Type: design (test). In gate test run 2, G2 removed Read and Write from the whole session so the main session could only delegate. Session-wide tool limits also reach sub-agents, which is the same point as M20, so the expectation agent had no tools and Claude Code refused to start it ("would be spawned with zero tools — refusing… unrecognized [Read, Write]"). Caught by: the G2 run, whose main session reported the error. Handled: reported as FAIL; run 3 (G2b) uses no tool limits and tells the main session to delegate only. Lesson: a session-wide restriction reaches every sub-agent, so apply M20 to my own test design too.
 
 M27. Who: agent. Type: process. In gate test run 3 (G2b), the main session misquoted the expectation sub-agent's reply. It wrote "report that you was blocked" where the hook message says "you were blocked", then claimed it had corrected the quote, which still read "was". It also said it could not confirm the sub-agent's tool calls, which the hook log and the stream do confirm. Caught by: comparing the reply with the hook log and stream. Handled: the hook log is used as the evidence. Lesson: trust logs, not one agent's account of another.
+
+M28. Who: tool and agent. Type: process. (1) Plan mode stores its plan files in ~/.claude/plans/ by design. The 3 Dec status audit's plan file was stored there, and so was the plan for plan v1.5 (3 Dec). The AGENTS.md rule "never read or write outside this folder" did not account for this, so it is recorded as a known tool exception, not an agent slip. (2) Auto mode was used in M21 without a plan entry, while plan section 13 said "approve every action". Caught by: the 3 Dec status audit (`docs/status_2026-12-03.md`). Handled: AGENTS.md names plan-mode plan files in ~/.claude/plans/ as the only exception, and they are not copied into the repo. Plan v1.5 (sections 5, 13, 15) sets the approval policy, encoded in `.claude/settings.json`. Lesson: a folder rule must account for the tool's own storage, and a permission mode is a plan setting.
