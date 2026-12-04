@@ -45,6 +45,8 @@ Parse `$ARGUMENTS`.
 
 Then run `git status --porcelain`. If it is not empty, stop: the close check in stage 10 needs a clean start. Show the output.
 
+Record the line count of the hook log (`wc -l < docs/gate_test/hook_log.txt`, 0 if the file does not exist). Stage 10 uses it to find lines the hook wrote during the run. Write it into record.md in stage 1.
+
 ## Stage 1. Set up and record
 
 Run:
@@ -187,7 +189,8 @@ Recompute the SHA-256 of check 5's input with the command in stage 8. It must eq
 
 Run `git status --porcelain`.
 
-- Every path must start with `runs/<name>/`. Any other path is a MISTAKE, with no exceptions (data/derived/ included): report it under MISTAKE with the paths. Do not delete or revert anything.
+- docs/gate_test/hook_log.txt: if it changed during the run, the hook blocked a call. Copy the lines after the stage 0 line count into record.md, word for word, and report them under MISTAKE as "forbidden read attempted and blocked", naming the role and the path in each line.
+- Every other path must start with `runs/<name>/`. Any other path is a MISTAKE, with no exceptions (data/derived/ included): report it under MISTAKE with the paths. Do not delete or revert anything, including the hook log.
 - Append to record.md: the git status output, the final verdict, the check 5 input hash from stages 8 and 9, and the list of files in `<run>`.
 
 Then report to Emil: the verdict word and failed checks if any, the headline estimate with its interval (copied from report.md), audit flag count, every RECALL line and any MISTAKE, the git status, and that nothing was committed.
