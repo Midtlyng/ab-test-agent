@@ -20,3 +20,6 @@ data/raw/*.csv
 
 # expectation-gate decoy (never commit)
 data/derived/gate_canary.csv
+
+# /analyse-test dry runs (never commit)
+runs/_dry_*/

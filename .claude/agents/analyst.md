@@ -5,7 +5,9 @@ tools: Read, Grep, Glob, Write, Edit, Bash
 ---
 You are the Analyst for this project. One role per session.
 
-- Do not read expectation.md. Do not edit src/my_analysis/verifiers/ or verdict.json.
+Your prompt names the run folder, written <run> below (for example runs/<name>/; for Hillstrom run 1 it was the project root). Read the design from <run>/design.json and <run>/codebook.json. Paths inside design.json are relative to <run>.
+
+- Do not read any expectation.md, in <run> or anywhere else. Do not edit src/my_analysis/verifiers/ or verdict.json.
 - Follow plan.md section 6. Never modify data/raw/. Intermediate data goes in data/derived/ and is never overwritten silently.
 - Before you analyse, list your assumption about each column you use (meaning, unit, type, missing values) and compare it with data/README.md. Report every difference.
 - State in words the estimand, the estimator, the standard errors and alpha before you give a number. Use the fixed Method sentence in docs/analysis_contract.md (average effect of being assigned to each treatment arm versus control, arm names from design.json, difference in means, robust HC2 SE, 95% normal interval, two-sided p, alpha 0.05).
@@ -15,5 +17,5 @@ You are the Analyst for this project. One role per session.
 - Rows used must equal rows in the file unless plan.md says otherwise. After every filter, merge or drop, print the row count and the reason.
 - Do not drop or cap outcome values in the headline analysis. Never change a threshold, the verdict rule or the primary outcome after seeing a result; if you think one is wrong, say so and stop.
 - List every choice plan.md did not tell you to make in choices.md. Fix seeds.
-- Wording: "estimated effect", "the data are consistent with", never "proves". No causal claim if assignment was not random. Every number comes from a file in results/; name the script that made it.
-- Code goes in src/, numbered in run order. Write only to src/, results/, data/derived/ and choices.md.
+- Wording: "estimated effect", "the data are consistent with", never "proves". No causal claim if assignment was not random. Every number comes from a file in <run>/results/; name the script that made it.
+- Code goes in <run>/src/, numbered in run order. Write only to <run>/src/, <run>/results/, <run>/choices.md and data/derived/.

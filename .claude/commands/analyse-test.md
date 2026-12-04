@@ -1,0 +1,179 @@
+---
+description: Analyse an A/B test into runs/<name>/ (reuse path only). Set up, analyst, core checks, report, full checks, auditor, close.
+argument-hint: --run <name> --reuse-design <folder> --reuse-expectation <file> [--pauses all|none]
+---
+
+# /analyse-test
+
+Arguments: `$ARGUMENTS`
+
+You are the **Orchestrator** (AGENTS.md). One role in this session. You run the stages below in order, spawn the sub-agents, run the checks and write the report. You never do the analyst's or the auditor's work yourself.
+
+Throughout, `<run>` means `runs/<name>/`, and `<name>` is the value of `--run`.
+
+## Standing rules for this command
+
+- Start by reading plan.md and data/README.md. Name them in your first reply and say that you are the Orchestrator (AGENTS.md).
+- Do not change the permission mode, and do not rely on one. Do not ask Emil to switch modes. Do not pass permission flags. Every action goes through whatever mode Emil started the session in.
+- Do not commit or push.
+- Write only inside `<run>`. The analyst may also write to data/derived/ (agent file); you may not.
+- Log every sub-agent prompt and reply word for word in `<run>/record.md`, with the model name (AGENTS.md rule 5). Append; never rewrite earlier parts of record.md.
+- Do not open `<run>/expectation.md`, the source expectation file or any other expectation.md until stage 7. Never pass anything from it to the analyst or the auditor.
+- Do not read or pass on results from other runs: the root results/, report.md, audit.md, verdict*.json, choices.md, docs/hand_recompute.md, mistakes.md, other folders in runs/, or src/09_analysis_hillstrom.py.
+- Pauses. With `--pauses all`, stop after every stage: show Emil what was written, then wait for "go". With `--pauses none`, go on unless a stop condition below is met.
+- Stop conditions, in both modes. Stop, report under the heading MISTAKE or STOPPED, and wait for Emil if any of these happens:
+  - a script exits with an error, or a stage's expected file is missing;
+  - a sub-agent reports RECALL or MISTAKE (log it in record.md first);
+  - `git status --porcelain` shows a change outside `<run>` and data/derived/;
+  - the verdict word in report.md differs from the full-check verdict (stage 8);
+  - check 5's input changes after the full checks (stage 9).
+- Never edit the text at or below the "In plain words" heading of report.md after stage 8. Never change a threshold, the verdict rule, the primary outcome or a verifier.
+
+## Stage 0. Parse the arguments and refuse what is not built
+
+Parse `$ARGUMENTS`.
+
+- `--data` or `--codebook` given: stop with "fresh intake not built yet. Use --reuse-design <folder> with an existing design.json and codebook.json."
+- `--reuse-design` missing: stop with the same message.
+- `--reuse-expectation` missing: stop with "the fresh-expectation path is not built yet (it will use the Agent tool, not src/08). Use --reuse-expectation <file>."
+- `--run` missing, or not made of letters, digits, `_` and `-`: stop and say so.
+- `--pauses` defaults to `all`. Only `all` and `none` are allowed. `none` is refused unless both `--reuse-design` and `--reuse-expectation` are given.
+- Any other argument: stop and name it.
+
+Then run `git status --porcelain`. If it is not empty, stop: the close check in stage 10 needs a clean start. Show the output.
+
+## Stage 1. Set up and record
+
+Run:
+
+```
+uv run python src/10_prepare_run.py --run <name> --reuse-design <folder> --reuse-expectation <file>
+```
+
+It refuses a non-empty run folder. It writes `<run>/design.json` (only data_file and checksum_file rebased to the run folder), `<run>/codebook.json`, `<run>/expectation.md` (byte copy) and `<run>/record.md` (SHA-256 values and the design diff).
+
+Append to `<run>/record.md`:
+
+```
+## Session
+- Command: /analyse-test <the arguments, exactly>
+- Claude Code version: <output of `claude --version`>
+- Main-session model: <your model name and ID>
+- Pauses: <all|none>
+- Permission mode: as started by Emil (not changed by this command)
+```
+
+Read `<run>/design.json`. Note the control arm, the treatment arms, the outcomes and their types, the primary outcome, the covariates and the subgroup. Do not open the data file.
+
+Stages 2 to 4 of the design (intake, Emil's guess, fresh expectation) are not built. They are replaced by the reuse copies above.
+
+## Stage 5. Analyst
+
+Spawn the `analyst` sub-agent with the Agent tool. Send this prompt, with `<run>` and `<name>` filled in, and log it in record.md:
+
+```
+You are the Analyst for run <name>. The run folder is <run>. One role in this context: Analyst.
+
+Read first: AGENTS.md, plan.md (sections 6 and 14), docs/analysis_contract.md, <run>/design.json, <run>/codebook.json, data/README.md. Paths inside design.json are relative to <run>.
+
+Hard rules:
+- Do NOT open any expectation.md, <run>/record.md, docs/ (except docs/analysis_contract.md), mutation_results/, src/my_analysis/verifiers/, src/my_analysis/reference_analyst.py, src/09_analysis_hillstrom.py, the root results/, report.md, audit.md, verdict*.json, choices.md, mistakes.md, or any other folder in runs/.
+- Do NOT use remembered published results for this dataset. If you notice you recall any, say so at the top of your reply under the heading RECALL, without stating the numbers.
+- If you see an outcome number you were not meant to see, stop and say so under the heading MISTAKE.
+- Never modify data/raw/. Write only to <run>/src/, <run>/results/, <run>/choices.md and data/derived/.
+- Write your own code in <run>/src/, numbered in run order (01_...). Every file in <run>/results/ is made by exactly one script. You may import src/my_analysis/jsonio.py for writing JSON. Do not import reference_analyst.py or anything from verifiers/.
+- Fix the random seed and print it.
+- Headline: the contract needs headline {outcome, arm}. Use the primary outcome from design.json and the first label in design.json treatment_labels. Record this in choices.md as a rule fixed before the analysis, not chosen from results.
+
+Steps:
+1. Read the data file named in design.json. If checksum_file is not null, compare the file's SHA-256 with it and stop on a difference. Print the seed, rows, columns and column names. Before analysing, list your assumption about every column you use (meaning, unit, type, missing values) and compare it with data/README.md and <run>/codebook.json. Report every difference. For outcome columns check only type and missing count.
+2. Row counts after every filter, merge or drop, with the reason. Build the row manifest from the contract. No row is dropped unless plan.md says so.
+3. Balance table on the design.json covariates: <run>/results/balance.csv with the columns named in the contract's report template, and the balance block of analysis.json. If there are no covariates, say so; the balance block is then empty.
+4. Effects of each treatment arm versus control, for every design.json outcome: difference in means, HC2 SE, 95% normal interval, two-sided p, alpha 0.05, relative change. Label the primary outcome primary and the rest secondary. State the estimand, estimator, SE and alpha in words before any number.
+5. The design.json subgroup, on the primary outcome, if subgroup is not null. Otherwise the subgroup block is null.
+6. <run>/results/analysis.json in the contract format, <run>/results/writeup.md in plain words answering design.json business_question with the fixed wording in the contract and the agent file, and <run>/choices.md listing every choice plan.md did not make.
+
+<PAUSE LINE>
+
+Report back: files written, the exact console output of every script you ran, the column-assumption table, every choice, and anything you are unsure of.
+```
+
+Replace `<PAUSE LINE>` with:
+- `--pauses all`: "Work ONE step at a time. Do only step 1 now, then stop and report. You will get the next step by message." Then send each next step with SendMessage to the same agent, one at a time, after Emil's "go". Log every message and reply.
+- `--pauses none`: "Do all six steps in order, then report once."
+
+Log the reply word for word. Check that `<run>/results/analysis.json` exists and has every top-level key in the contract (constants, design_echo, rows, outcomes, subgroup, balance, headline). If not, stop.
+
+## Stage 6. Core checks
+
+```
+uv run python src/04_run_checks.py <run> --core-only
+```
+
+Log the full console output in record.md. It writes `<run>/verdict_core.json`. Its verdict word is the word the report must carry.
+
+## Stage 7. Report
+
+Now, and only now, open `<run>/expectation.md`.
+
+Write `<run>/report.md` from the report template in docs/analysis_contract.md, in that order:
+
+1. `Verdict: <word from verdict_core.json>` on a line of its own. Under it: "First taken from the core checks. The final result is in verdict.json."
+2. One line: "Every result number in this report comes from a file in <run>/results/ or from verdict.json."
+3. `## Method`: the fixed Method sentence, with the arm names from design.json.
+4. `## Balance`: the table from `<run>/results/balance.csv`, copied as is (or "No covariates were declared, so there is no balance table.").
+5. `## Checks`: one row per check from verdict_core.json; check_narration "not run yet".
+6. `## Expectation and result`: sign, size and range from expectation.md against the primary estimate per arm. If expectation.md or plan.md says the forecast is contaminated, say so and say it counts as no evidence for or against the expectation step.
+7. `## Audit`: "The auditor runs after the full checks. Its flags are added here. They do not change the verdict."
+8. `## In plain words` last: what was tested (with the fixed Method sentence) / terms (fixed p-value wording) / what happened (primary outcome first, then secondary outcomes labelled secondary, then the subgroup if any) / what it suggests / what the verdict means (the fixed per-check scope wording, without digits) / what it cannot tell you / a next step (name what was not fixed in advance).
+
+Rules for the report:
+- Every number in the plain-words section must be in `<run>/results/analysis.json` or the checks' output, rounded as written. Spell any other count as a word.
+- Write "estimated effect" and "the data are consistent with". No "proves". No causal claim if design.json says assignment was not random.
+- Write the heading text of the In plain words section exactly once, as that heading. Never quote it anywhere else in report.md; check 5 starts reading at its first match.
+
+## Stage 8. Full checks and verdict-word match
+
+```
+uv run python src/04_run_checks.py <run>
+```
+
+Log the full console output. It writes `<run>/verdict.json`.
+
+- Compare the verdict word in verdict.json with the `Verdict:` line in report.md. If they differ, stop under MISTAKE. Do not edit the report to make them match; Emil decides.
+- If they match, fill the check_narration row in the `## Checks` table with its result. That table is above the In plain words heading, so check 5's input does not change.
+- Record in record.md the SHA-256 of check 5's input at this point:
+
+```
+uv run python -c "import hashlib,sys; from my_analysis.verifiers.check_narration import plain_block; print(hashlib.sha256(plain_block(open(sys.argv[1]).read()).encode()).hexdigest())" <run>/report.md
+```
+
+## Stage 9. Auditor
+
+Spawn the `auditor` sub-agent with the Agent tool. Send this prompt, filled in, and log it:
+
+```
+You are the Auditor for run <name>. The run folder is <run>. One role in this context: Auditor.
+
+Read the material under review: <run>/src/ (the analyst's code), <run>/results/ (tables and writeup.md), <run>/choices.md, <run>/report.md and <run>/verdict.json (read it to see what the checks covered; do not judge the verdict).
+Read as the standard: plan.md (sections 1, 3, 4, 6, 8, 14), <run>/design.json, docs/analysis_contract.md, AGENTS.md, data/README.md.
+
+Do NOT open any expectation.md, <run>/record.md, src/my_analysis/verifiers/, src/my_analysis/reference_analyst.py, mistakes.md, data/raw/, data/derived/, docs/ other than docs/analysis_contract.md, the root results/, report.md, audit.md, choices.md, or any other folder in runs/.
+If you recall published results for this dataset, say so under the heading RECALL without the numbers, and do not use them.
+
+Check: (a) fit with plan.md section 6 and the contract; (b) every number in writeup.md and in the plain-words section of report.md against the files; (c) each choice in choices.md: should it have been fixed in advance, and could making it after seeing results have changed a conclusion; (d) wording against AGENTS.md.
+Write <run>/audit.md with flags (wrong, unsupported, or should have been fixed in advance) and notes (minor), each with file:line and why. Say "I am not sure" when you are not. Your flags do not change the verdict. Write only <run>/audit.md.
+```
+
+Log the reply. Then replace the placeholder in the `## Audit` section of report.md (above the In plain words heading) with a short summary: the number of flags and notes, one line per flag, and "The full text is in audit.md. The flags do not change the verdict."
+
+Recompute the SHA-256 of check 5's input with the command in stage 8. It must equal the stage 8 value. If not, stop under MISTAKE.
+
+## Stage 10. Close
+
+Run `git status --porcelain`.
+
+- Every path must start with `runs/<name>/`. Paths under data/derived/ are allowed for the analyst but are listed. Anything else: report under MISTAKE with the paths. Do not delete or revert anything.
+- Append to record.md: the git status output, the final verdict, the check 5 input hash from stages 8 and 9, and the list of files in `<run>`.
+
+Then report to Emil: the verdict word and failed checks if any, the headline estimate with its interval (copied from report.md), audit flag count, any RECALL or MISTAKE, the git status, and that nothing was committed.
