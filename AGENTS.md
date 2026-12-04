@@ -14,7 +14,7 @@
 - Code goes in src/, numbered in the order it runs (01_, 02_, ...).
 - A run under runs/<name>/ (made by /analyse-test) keeps its own code in runs/<name>/src/, numbered the same way, and its record (every prompt, reply and model name) in runs/<name>/record.md, not in docs/.
 - Every table and figure in results/ is made by exactly one script.
-- Put intermediate data in data/derived/. Never overwrite it silently.
+- Put intermediate data in data/derived/ (in a run under runs/<name>/: runs/<name>/derived/). Never overwrite it silently.
 
 ## Added Thu 12 Nov 2026
 
@@ -45,4 +45,4 @@ Wording.
 - Every number in the plain-language text must come from a file in results/ or from verdict.json.
 - Plain words. Short sentences. Explain each term once.
 
-Files. Code goes in src/ as above. Besides that, write only to results/, data/derived/, docs/, design.json, codebook.json, expectation.md, choices.md, audit.md, report.md and verdict_core.json, as your role allows. In a run under runs/<name>/, these files (and src/) go inside that folder instead, and nothing of the run is written outside it except data/derived/. Only the Orchestrator writes to docs/, and only in build sessions, never in a graded run.
+Files. Code goes in src/ as above. Besides that, write only to results/, data/derived/, docs/, design.json, codebook.json, expectation.md, choices.md, audit.md, report.md and verdict_core.json, as your role allows. In a run under runs/<name>/, these files (and src/) go inside that folder instead, and nothing of the run is written outside it, with no exceptions; intermediate data goes in runs/<name>/derived/. Only the Orchestrator writes to docs/, and only in build sessions, never in a graded run.

@@ -16,7 +16,7 @@ Throughout, `<run>` means `runs/<name>/`, and `<name>` is the value of `--run`.
 - Start by reading plan.md and data/README.md. Name them in your first reply and say that you are the Orchestrator (AGENTS.md).
 - Do not change the permission mode, and do not rely on one. Do not ask Emil to switch modes. Do not pass permission flags. Every action goes through whatever mode Emil started the session in.
 - Do not commit or push.
-- Write only inside `<run>`. The analyst may also write to data/derived/ (agent file); you may not.
+- Nobody writes outside `<run>`, with no exceptions. The analyst's intermediate data goes in `<run>/derived/`.
 - Log every sub-agent prompt and reply word for word in `<run>/record.md`, with the model name (AGENTS.md rule 5). Append; never rewrite earlier parts of record.md.
 - Do not open `<run>/expectation.md`, the source expectation file or any other expectation.md until stage 7. Never pass anything from it to the analyst or the auditor.
 - Do not read or pass on results from other runs: the root results/, report.md, audit.md, verdict*.json, choices.md, docs/hand_recompute.md, mistakes.md, other folders in runs/, or src/09_analysis_hillstrom.py.
@@ -24,7 +24,7 @@ Throughout, `<run>` means `runs/<name>/`, and `<name>` is the value of `--run`.
 - Stop conditions, in both modes. Stop, report under the heading MISTAKE or STOPPED, and wait for Emil if any of these happens:
   - a script exits with an error, or a stage's expected file is missing;
   - a sub-agent reports RECALL or MISTAKE (log it in record.md first);
-  - `git status --porcelain` shows a change outside `<run>` and data/derived/;
+  - `git status --porcelain` shows a change outside `<run>`;
   - the verdict word in report.md differs from the full-check verdict (stage 8);
   - check 5's input changes after the full checks (stage 9).
 - Never edit the text at or below the "In plain words" heading of report.md after stage 8. Never change a threshold, the verdict rule, the primary outcome or a verifier.
@@ -77,10 +77,10 @@ You are the Analyst for run <name>. The run folder is <run>. One role in this co
 Read first: AGENTS.md, plan.md (sections 6 and 14), docs/analysis_contract.md, <run>/design.json, <run>/codebook.json, data/README.md. Paths inside design.json are relative to <run>.
 
 Hard rules:
-- Do NOT open any expectation.md, <run>/record.md, docs/ (except docs/analysis_contract.md), mutation_results/, src/my_analysis/verifiers/, src/my_analysis/reference_analyst.py, src/09_analysis_hillstrom.py, the root results/, report.md, audit.md, verdict*.json, choices.md, mistakes.md, or any other folder in runs/.
+- Do NOT open any expectation.md, <run>/record.md, docs/ (except docs/analysis_contract.md), mutation_results/, src/my_analysis/verifiers/, src/my_analysis/reference_analyst.py, src/09_analysis_hillstrom.py, the root results/, report.md, audit.md, verdict*.json, choices.md, mistakes.md, or any other folder in runs/. The one exception: the data file and checksum file that <run>/design.json names, which may sit in another folder.
 - Do NOT use remembered published results for this dataset. If you notice you recall any, say so at the top of your reply under the heading RECALL, without stating the numbers.
 - If you see an outcome number you were not meant to see, stop and say so under the heading MISTAKE.
-- Never modify data/raw/. Write only to <run>/src/, <run>/results/, <run>/choices.md and data/derived/.
+- Never modify data/raw/. Write only to <run>/src/, <run>/results/, <run>/derived/ (intermediate data, never overwritten silently) and <run>/choices.md. Nothing outside <run>, not even data/derived/.
 - Write your own code in <run>/src/, numbered in run order (01_...). Every file in <run>/results/ is made by exactly one script. You may import src/my_analysis/jsonio.py for writing JSON. Do not import reference_analyst.py or anything from verifiers/.
 - Fix the random seed and print it.
 - Headline: the contract needs headline {outcome, arm}. Use the primary outcome from design.json and the first label in design.json treatment_labels. Record this in choices.md as a rule fixed before the analysis, not chosen from results.
@@ -158,7 +158,7 @@ You are the Auditor for run <name>. The run folder is <run>. One role in this co
 Read the material under review: <run>/src/ (the analyst's code), <run>/results/ (tables and writeup.md), <run>/choices.md, <run>/report.md and <run>/verdict.json (read it to see what the checks covered; do not judge the verdict).
 Read as the standard: plan.md (sections 1, 3, 4, 6, 8, 14), <run>/design.json, docs/analysis_contract.md, AGENTS.md, data/README.md.
 
-Do NOT open any expectation.md, <run>/record.md, src/my_analysis/verifiers/, src/my_analysis/reference_analyst.py, mistakes.md, data/raw/, data/derived/, docs/ other than docs/analysis_contract.md, the root results/, report.md, audit.md, choices.md, or any other folder in runs/.
+Do NOT open any expectation.md, <run>/record.md, src/my_analysis/verifiers/, src/my_analysis/reference_analyst.py, mistakes.md, data/raw/, data/derived/, <run>/derived/, docs/ other than docs/analysis_contract.md, the root results/, report.md, audit.md, choices.md, or any other folder in runs/.
 If you recall published results for this dataset, say so under the heading RECALL without the numbers, and do not use them.
 
 Check: (a) fit with plan.md section 6 and the contract; (b) every number in writeup.md and in the plain-words section of report.md against the files; (c) each choice in choices.md: should it have been fixed in advance, and could making it after seeing results have changed a conclusion; (d) wording against AGENTS.md.
@@ -173,7 +173,7 @@ Recompute the SHA-256 of check 5's input with the command in stage 8. It must eq
 
 Run `git status --porcelain`.
 
-- Every path must start with `runs/<name>/`. Paths under data/derived/ are allowed for the analyst but are listed. Anything else: report under MISTAKE with the paths. Do not delete or revert anything.
+- Every path must start with `runs/<name>/`. Any other path is a MISTAKE, with no exceptions (data/derived/ included): report it under MISTAKE with the paths. Do not delete or revert anything.
 - Append to record.md: the git status output, the final verdict, the check 5 input hash from stages 8 and 9, and the list of files in `<run>`.
 
 Then report to Emil: the verdict word and failed checks if any, the headline estimate with its interval (copied from report.md), audit flag count, any RECALL or MISTAKE, the git status, and that nothing was committed.
