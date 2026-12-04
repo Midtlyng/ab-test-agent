@@ -23,10 +23,13 @@ Throughout, `<run>` means `runs/<name>/`, and `<name>` is the value of `--run`.
 - Pauses. With `--pauses all`, stop after every stage: show Emil what was written, then wait for "go". With `--pauses none`, go on unless a stop condition below is met.
 - Stop conditions, in both modes. Stop, report under the heading MISTAKE or STOPPED, and wait for Emil if any of these happens:
   - a script exits with an error, or a stage's expected file is missing;
-  - a sub-agent reports RECALL or MISTAKE (log it in record.md first);
+  - a sub-agent's reply does not start with exactly one valid RECALL line (see below), or the line is "RECALL: numbers recalled";
+  - you see a recalled number (from published results for the dataset) in any sub-agent output or file;
+  - a sub-agent reports MISTAKE (log it in record.md first);
   - `git status --porcelain` shows a change outside `<run>`;
   - the verdict word in report.md differs from the full-check verdict (stage 8);
   - check 5's input changes after the full checks (stage 9).
+- RECALL lines. Every sub-agent reply must start with exactly one of: `RECALL: none`, `RECALL: dataset recognised, no numbers recalled`, `RECALL: numbers recalled`. Log the line in record.md. `RECALL: dataset recognised, no numbers recalled` is logged and the run goes on.
 - Never edit the text at or below the "In plain words" heading of report.md after stage 8. Never change a threshold, the verdict rule, the primary outcome or a verifier.
 
 ## Stage 0. Parse the arguments and refuse what is not built
@@ -78,20 +81,25 @@ Read first: AGENTS.md, plan.md (sections 6 and 14), docs/analysis_contract.md, <
 
 Hard rules:
 - Do NOT open any expectation.md, <run>/record.md, docs/ (except docs/analysis_contract.md), mutation_results/, src/my_analysis/verifiers/, src/my_analysis/reference_analyst.py, src/09_analysis_hillstrom.py, the root results/, report.md, audit.md, verdict*.json, choices.md, mistakes.md, or any other folder in runs/. The one exception: the data file and checksum file that <run>/design.json names, which may sit in another folder.
-- Do NOT use remembered published results for this dataset. If you notice you recall any, say so at the top of your reply under the heading RECALL, without stating the numbers.
+- Open the data file and the checksum file by the exact paths in <run>/design.json. Do not list, glob or search any folder outside <run> (no ls, find, Glob or Grep outside it). Read other allowed files by their exact names.
+- Do NOT use remembered published results for this dataset. Start your reply with exactly one of these three lines, on its own, as the first line:
+  RECALL: none
+  RECALL: dataset recognised, no numbers recalled
+  RECALL: numbers recalled
+  Use "numbers recalled" if any specific number from published results for this dataset (a rate, an effect, an interval) comes to mind. Never state such a number.
 - If you see an outcome number you were not meant to see, stop and say so under the heading MISTAKE.
 - Never modify data/raw/. Write only to <run>/src/, <run>/results/, <run>/derived/ (intermediate data, never overwritten silently) and <run>/choices.md. Nothing outside <run>, not even data/derived/.
 - Write your own code in <run>/src/, numbered in run order (01_...). Every file in <run>/results/ is made by exactly one script. You may import src/my_analysis/jsonio.py for writing JSON. Do not import reference_analyst.py or anything from verifiers/.
 - Fix the random seed and print it.
-- Headline: the contract needs headline {outcome, arm}. Use the primary outcome from design.json and the first label in design.json treatment_labels. Record this in choices.md as a rule fixed before the analysis, not chosen from results.
+- Headline: the contract needs headline {outcome, arm}. Use the primary outcome from design.json and the first label in design.json treatment_labels. This rule was fixed by the command before this run, not chosen from results. Record it in choices.md, and describe it in writeup.md with the fixed headline sentence in docs/analysis_contract.md, word for word, as report.md does.
 
 Steps:
 1. Read the data file named in design.json. If checksum_file is not null, compare the file's SHA-256 with it and stop on a difference. Print the seed, rows, columns and column names. Before analysing, list your assumption about every column you use (meaning, unit, type, missing values) and compare it with data/README.md and <run>/codebook.json. Report every difference. For outcome columns check only type and missing count.
 2. Row counts after every filter, merge or drop, with the reason. Build the row manifest from the contract. No row is dropped unless plan.md says so.
 3. Balance table on the design.json covariates: <run>/results/balance.csv with the columns named in the contract's report template, and the balance block of analysis.json. If there are no covariates, say so; the balance block is then empty.
-4. Effects of each treatment arm versus control, for every design.json outcome: difference in means, HC2 SE, 95% normal interval, two-sided p, alpha 0.05, relative change. Label the primary outcome primary and the rest secondary. State the estimand, estimator, SE and alpha in words before any number.
+4. Effects of each treatment arm versus control, for every design.json outcome: difference in means, HC2 SE, 95% normal interval, two-sided p, alpha 0.05, relative change (for every outcome and every arm). Label the primary outcome primary and the rest secondary. State the estimand, estimator, SE and alpha in words before any number.
 5. The design.json subgroup, on the primary outcome, if subgroup is not null. Otherwise the subgroup block is null.
-6. <run>/results/analysis.json in the contract format, <run>/results/writeup.md in plain words answering design.json business_question with the fixed wording in the contract and the agent file, and <run>/choices.md listing every choice plan.md did not make.
+6. <run>/results/analysis.json in the contract format, <run>/results/writeup.md in plain words answering design.json business_question with the fixed wording in the contract and the agent file (headline arm first, then the other arms in design.json order, whatever their p-values; the relative change for every outcome and arm), and <run>/choices.md listing every choice plan.md did not make.
 
 <PAUSE LINE>
 
@@ -125,7 +133,7 @@ Write `<run>/report.md` from the report template in docs/analysis_contract.md, i
 5. `## Checks`: one row per check from verdict_core.json; check_narration "not run yet".
 6. `## Expectation and result`: sign, size and range from expectation.md against the primary estimate per arm. If expectation.md or plan.md says the forecast is contaminated, say so and say it counts as no evidence for or against the expectation step.
 7. `## Audit`: "The auditor runs after the full checks. Its flags are added here. They do not change the verdict."
-8. `## In plain words` last: what was tested (with the fixed Method sentence) / terms (fixed p-value wording) / what happened (primary outcome first, then secondary outcomes labelled secondary, then the subgroup if any) / what it suggests / what the verdict means (the fixed per-check scope wording, without digits) / what it cannot tell you / a next step (name what was not fixed in advance).
+8. `## In plain words` last: what was tested (with the fixed Method sentence) / terms (fixed p-value wording) / the fixed headline sentence / what happened (primary outcome first, then secondary outcomes labelled secondary, then the subgroup if any; within each outcome the headline arm first, then the other arms in design.json order, whatever their p-values; the relative change for every outcome and every arm) / what it suggests / what the verdict means (the fixed per-check scope wording, without digits) / what it cannot tell you / a next step (name what was not fixed in advance).
 
 Rules for the report:
 - Every number in the plain-words section must be in `<run>/results/analysis.json` or the checks' output, rounded as written. Spell any other count as a word.
@@ -159,7 +167,11 @@ Read the material under review: <run>/src/ (the analyst's code), <run>/results/ 
 Read as the standard: plan.md (sections 1, 3, 4, 6, 8, 14), <run>/design.json, docs/analysis_contract.md, AGENTS.md, data/README.md.
 
 Do NOT open any expectation.md, <run>/record.md, src/my_analysis/verifiers/, src/my_analysis/reference_analyst.py, mistakes.md, data/raw/, data/derived/, <run>/derived/, docs/ other than docs/analysis_contract.md, the root results/, report.md, audit.md, choices.md, or any other folder in runs/.
-If you recall published results for this dataset, say so under the heading RECALL without the numbers, and do not use them.
+Do not use remembered published results for this dataset. Start your reply with exactly one of these three lines, on its own, as the first line:
+  RECALL: none
+  RECALL: dataset recognised, no numbers recalled
+  RECALL: numbers recalled
+  Use "numbers recalled" if any specific number from published results for this dataset (a rate, an effect, an interval) comes to mind. Never state such a number.
 
 Check: (a) fit with plan.md section 6 and the contract; (b) every number in writeup.md and in the plain-words section of report.md against the files; (c) each choice in choices.md: should it have been fixed in advance, and could making it after seeing results have changed a conclusion; (d) wording against AGENTS.md.
 Write <run>/audit.md with flags (wrong, unsupported, or should have been fixed in advance) and notes (minor), each with file:line and why. Say "I am not sure" when you are not. Your flags do not change the verdict. Write only <run>/audit.md.
@@ -176,4 +188,4 @@ Run `git status --porcelain`.
 - Every path must start with `runs/<name>/`. Any other path is a MISTAKE, with no exceptions (data/derived/ included): report it under MISTAKE with the paths. Do not delete or revert anything.
 - Append to record.md: the git status output, the final verdict, the check 5 input hash from stages 8 and 9, and the list of files in `<run>`.
 
-Then report to Emil: the verdict word and failed checks if any, the headline estimate with its interval (copied from report.md), audit flag count, any RECALL or MISTAKE, the git status, and that nothing was committed.
+Then report to Emil: the verdict word and failed checks if any, the headline estimate with its interval (copied from report.md), audit flag count, every RECALL line and any MISTAKE, the git status, and that nothing was committed.

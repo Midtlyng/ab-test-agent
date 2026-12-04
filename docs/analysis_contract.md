@@ -108,8 +108,14 @@ its first match.
   - check_capped: for numeric outcomes, capping extreme values does not move the estimate much.
   - Not recomputed by any check: the subgroup numbers and any comparison the plan did not fix.
   Write this block without digits (spell counts as words), because check 5 reads it.
-- A next step: name what this test did not fix in advance (for example the headline arm or an added
-  comparison). Do not write "names its main question in advance".
+- Headline sentence (in writeup.md and in report.md, word for word the same): "The headline comparison is
+  <primary outcome> for <headline arm> versus <control arm>. It was fixed before this run by a rule (the primary
+  outcome in design.json and the first label in treatment_labels), not chosen from the results."
+- Order: the answer and every outcome lead with the headline arm, then the other arms in design.json order,
+  whatever their p-values. Leading with another arm is a choice and must be listed in choices.md.
+- Relative change: give it for every outcome and every arm, in writeup.md and in report.md.
+- A next step: name what this test did not fix in advance (for example an added comparison or the subgroup
+  outcome). Do not write "names its main question in advance".
 - Status: write "The verdict is in report.md". Never write that checks have not run yet.
 
 - Numbers are matched in the form they are written. A number followed by `%` is compared with 100 x a stored
