@@ -16,13 +16,13 @@ Status: column definitions checked on 2026-11-12 against the text of the Hillstr
 | Column | Meaning | Type | Role |
 |---|---|---|---|
 | recency | Months since last purchase | integer, 1 to 12 | covariate |
-| history_segment | Band of spend in the previous year | ordered category (7 bands) | covariate, derived from history |
+| history_segment | Band of spend in the previous year | ordered category (7 bands) | pre-treatment, not used (plan §6); derived from history |
 | history | Dollars spent in the previous year | number, USD | covariate |
 | mens | 1 if the customer bought men's merchandise in the previous year | 0/1 | covariate |
 | womens | 1 if the customer bought women's merchandise in the previous year | 0/1 | covariate |
-| zip_code | Area type: Urban, Surburban (sic), Rural | category | covariate |
+| zip_code | Area type: Urban, Surburban (sic), Rural | category | pre-treatment, not used (plan §6) |
 | newbie | 1 if a new customer in the previous 12 months | 0/1 | covariate |
-| channel | Channel of the previous year's purchases: Phone, Web, Multichannel | category | covariate |
+| channel | Channel of the previous year's purchases: Phone, Web, Multichannel | category | pre-treatment, not used (plan §6) |
 | segment | E-mail group: Mens E-Mail, Womens E-Mail, No E-Mail | category | treatment |
 | visit | 1 if the customer visited the website in the following two weeks | 0/1 | outcome |
 | conversion | 1 if the customer bought in the following two weeks | 0/1 | outcome |

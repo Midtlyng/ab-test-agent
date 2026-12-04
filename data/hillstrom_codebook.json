@@ -60,15 +60,13 @@
         0,
         1
       ],
-      "plain": "Did the customer buy something in the 2 weeks after the e-mail?",
-      "note": "Rare event, so estimates will be noisy."
+      "plain": "Did the customer buy something in the 2 weeks after the e-mail?"
     },
     "spend": {
       "role": "outcome",
       "type": "continuous",
       "unit": "USD",
-      "plain": "Dollars spent in the 2 weeks after the e-mail",
-      "note": "Expected to be zero for most customers and heavily skewed."
+      "plain": "Dollars spent in the 2 weeks after the e-mail"
     },
     "recency": {
       "role": "covariate",
@@ -166,7 +164,6 @@
   "pitfalls": [
     "Do not use visit, conversion or spend as predictors of each other when estimating effects. They are all post-treatment.",
     "Do not control for history and history_segment together. They carry the same information.",
-    "Conversion and spend are sparse. Report confidence intervals.",
     "Randomization means covariates should be balanced across segments. Run a balance check before modeling."
   ]
 }
