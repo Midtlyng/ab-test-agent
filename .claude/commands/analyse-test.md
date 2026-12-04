@@ -91,7 +91,7 @@ Hard rules:
   Use "numbers recalled" if any specific number from published results for this dataset (a rate, an effect, an interval) comes to mind. Never state such a number.
 - If you see an outcome number you were not meant to see, stop and say so under the heading MISTAKE.
 - Never modify data/raw/. Write only to <run>/src/, <run>/results/, <run>/derived/ (intermediate data, never overwritten silently) and <run>/choices.md. Nothing outside <run>, not even data/derived/.
-- Write your own code in <run>/src/, numbered in run order (01_...). Every file in <run>/results/ is made by exactly one script. You may import src/my_analysis/jsonio.py for writing JSON. Do not import reference_analyst.py or anything from verifiers/.
+- Write your own code in <run>/src/. Every file there is numbered in run order (01_...), helper modules included. Every file in <run>/results/ is made by exactly one script. You may import src/my_analysis/jsonio.py for writing JSON. Do not import reference_analyst.py or anything from verifiers/.
 - Fix the random seed and print it.
 - Headline: the contract needs headline {outcome, arm}. Use the primary outcome from design.json and the first label in design.json treatment_labels. This rule was fixed by the command before this run, not chosen from results. Record it in choices.md, and describe it in writeup.md with the fixed headline sentence in docs/analysis_contract.md, word for word, as report.md does.
 
@@ -101,7 +101,7 @@ Steps:
 3. Balance table on the design.json covariates: <run>/results/balance.csv with the columns named in the contract's report template, and the balance block of analysis.json. If there are no covariates, say so; the balance block is then empty.
 4. Effects of each treatment arm versus control, for every design.json outcome: difference in means, HC2 SE, 95% normal interval, two-sided p, alpha 0.05, relative change (for every outcome and every arm). Label the primary outcome primary and the rest secondary. State the estimand, estimator, SE and alpha in words before any number.
 5. The design.json subgroup, on the primary outcome, if subgroup is not null. Otherwise the subgroup block is null. In writeup.md, subgroup numbers go only in a "## Subgroup" table; elsewhere describe the subgroup in words, without digits.
-6. <run>/results/analysis.json in the contract format, <run>/results/writeup.md in plain words answering design.json business_question with the fixed wording in the contract and the agent file (headline arm first, then the other arms in design.json order, whatever their p-values; the relative change for every outcome and arm; every interval bound with its unit; conclusions derived from the results in code, not fixed text; the definitions in the contract for n_groups, relative_change, pooled_sd and the balance control column), and <run>/choices.md listing every choice plan.md did not make.
+6. <run>/results/analysis.json in the contract format, <run>/results/writeup.md in plain words answering design.json business_question with the fixed wording in the contract and the agent file (headline arm first, then the other arms in design.json order, whatever their p-values; the relative change for every outcome and arm; every interval bound with its unit, and "in the outcome's own units" where design.json gives no unit for a non-binary outcome; each estimated effect described by its estimate, interval and p-value only, with no size words such as "small" or "large" unless a file defines them; conclusions derived from the results in code, not fixed text; the definitions in the contract for n_groups, relative_change, pooled_sd and the balance control column), and <run>/choices.md listing every choice plan.md did not make.
 
 <PAUSE LINE>
 
@@ -141,6 +141,8 @@ Write `<run>/report.md` from the report template in docs/analysis_contract.md, i
 Rules for the report:
 - Every number in the plain-words section must be in `<run>/results/analysis.json` or the checks' output, rounded as written. Spell any other count as a word.
 - Every interval bound in the plain-words section carries its unit, written directly after the interval (for example "95% interval 0.50 to 0.86 percentage points").
+- Unit names: a difference in a binary outcome is in percentage points. For any other outcome, take the unit from design.json; if it gives none, write "in the outcome's own units". Never invent a unit name.
+- Describe each estimated effect by its estimate, interval and p-value only. No size words ("small", "large", "tiny", "big", "strong", "weak", "modest", "substantial" or the like) unless a file defines them.
 - Write "estimated effect" and "the data are consistent with". No "proves". No causal claim if design.json says assignment was not random.
 - Write the heading text of the In plain words section exactly once, as that heading. Never quote it anywhere else in report.md; check 5 starts reading at its first match.
 

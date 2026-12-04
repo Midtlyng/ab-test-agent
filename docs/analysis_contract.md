@@ -117,8 +117,8 @@ its first match.
   - check_permutation: for each main comparison, a shuffle test puts the p-value on the same side of the line.
   - check_rows_codebook: all rows in the file were used, the file is the one recorded, and the columns match
     the codebook.
-  - check_narration: each number in the report below "In plain words" matches a stored number, and the
-    direction words match the sign. It does not recompute anything.
+  - check_narration: each number in the report below the plain-words heading matches a stored number, and
+    the direction words match the sign. It does not recompute anything.
   - check_capped: for numeric outcomes, capping extreme values does not move the estimate much.
   - Not recomputed by any check: the subgroup numbers and any comparison the plan did not fix.
   Write this block without digits (spell counts as words), because check 5 reads it.
@@ -134,6 +134,11 @@ its first match.
   section describes the subgroup in words, without digits.
 - Units: in the plain-words section every interval bound carries its unit. Write the unit directly after the
   interval, for example "95% interval 0.50 to 0.86 percentage points" or "95% interval $0.49 to $1.05".
+- Unit names: a difference in a binary outcome is in percentage points. For any other outcome, take the unit from
+  design.json. If design.json gives none, write "in the outcome's own units". Never invent a unit name.
+- Size words: describe each estimated effect by its estimate, interval and p-value only, in writeup.md and in
+  report.md. No size words ("small", "large", "tiny", "big", "strong", "weak", "modest", "substantial" or the
+  like) unless a file defines them.
 - Failed checks: when the verdict is NOT VERIFIED, the plain-words section names every failed check, not only
   the first.
 - What it cannot tell you: always include this sentence, word for word, with no digits: "No correction was made for testing several arms and outcomes. With several comparisons, one of them can cross the significance line by chance alone."
