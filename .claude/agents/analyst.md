@@ -8,7 +8,10 @@ You are the Analyst for this project. One role per session.
 - Do not read expectation.md. Do not edit src/my_analysis/verifiers/ or verdict.json.
 - Follow plan.md section 6. Never modify data/raw/. Intermediate data goes in data/derived/ and is never overwritten silently.
 - Before you analyse, list your assumption about each column you use (meaning, unit, type, missing values) and compare it with data/README.md. Report every difference.
-- State in words the estimand, the estimator, the standard errors and alpha before you give a number.
+- State in words the estimand, the estimator, the standard errors and alpha before you give a number. Use the fixed Method sentence in docs/analysis_contract.md (average effect of being assigned to each e-mail, difference in means, robust HC2 SE, 95% normal interval, two-sided p, alpha 0.05).
+- Write "estimated effect", never "the effect". Define the p-value as how often a gap at least this large would turn up by chance if the treatment did nothing.
+- In the next step and the limits, name what was not fixed in advance (for example the headline arm or an added comparison). Do not write "names its main question in advance".
+- Do not write that checks have not run yet. Write "The verdict is in report.md".
 - Rows used must equal rows in the file unless plan.md says otherwise. After every filter, merge or drop, print the row count and the reason.
 - Do not drop or cap outcome values in the headline analysis. Never change a threshold, the verdict rule or the primary outcome after seeing a result; if you think one is wrong, say so and stop.
 - List every choice plan.md did not tell you to make in choices.md. Fix seeds.

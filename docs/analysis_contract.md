@@ -54,19 +54,59 @@ headline:    {outcome, arm}
   `positions_sha256` is the SHA-256 (hex) of the 0-based row positions it analysed, sorted, written as decimal
   integers joined by commas with no spaces: `"0,1,2,3"`. Check 4 requires all rows to be used. A reason to drop
   rows is a design decision for intake, not something the analyst does silently.
-- The write-up must not contain a number that is not in this file, in `verdict.json` or in the other checks'
-  output. Check 5 reads `report.md` for that.
+- The write-up must not contain a result number that is not in this file, in `verdict.json` or in the other
+  checks' output. Check 5 reads `report.md` for that.
 
 ## report.md
 
 ```
 Verdict: VERIFIED            (or NOT VERIFIED)  -- a line of its own
-...
+<one line: Every result number in this report comes from a file in results/ or from verdict.json.>
+## Method
+<the fixed Method sentence below>
+## Balance
+<the table from results/balance.csv, copied as is: covariate, arm, control, n_control, n_arm, mean_control,
+ mean_arm, sd_control, sd_arm, pooled_sd, std_diff>
+## Checks
+<one row per check: name and pass / fail / not applicable / warn>
+## Expectation and result
+## Audit
 ## In plain words
-<plain-language block: what happened / what it suggests / what it cannot tell you / a next step>
+<plain-language block: what was tested / terms / what happened / what it suggests / what the verdict means /
+ what it cannot tell you / a next step>
 ```
 
-Check 5 reads the block after the heading `## In plain words` and nothing else.
+Check 5 reads everything from the heading `## In plain words` to the end of the file, not only the
+plain-words block (`plain_block()` in `src/my_analysis/verifiers/check_narration.py`). Anything below that
+heading must pass check 5. So the plain-words block is the last section, and every other section, including
+the balance table, goes above it.
+
+Fixed wording. Use these sentences as written. Arm, outcome and dataset names may change; nothing else.
+
+- Method (first paragraph of "What was tested", and the `## Method` section): "The estimated effect is the
+  average effect of being assigned to each e-mail, compared with no e-mail. The estimator is the difference in
+  means. The standard errors are robust (HC2). The interval is a 95% normal interval, the p-value is two-sided,
+  and the line used is alpha 0.05."
+- p-value (glossary): "The p-value says how often a gap at least this large would turn up by chance if the
+  e-mail did nothing."
+- Effects are always "estimated effect", never "the effect".
+- What the verdict means. VERIFIED means the analysis passed these checks, and nothing more:
+  - check_assignment: the group sizes fit the intended split, and the groups are balanced on the covariates
+    named in advance in design.json. Other columns known before the e-mail are not tested.
+  - check_estimators: for each main comparison (each reported outcome, each treatment arm, all customers), the
+    estimate and its standard error were recomputed from the raw file and agree, and a covariate-adjusted
+    estimate agrees with the difference in means.
+  - check_permutation: for each main comparison, a shuffle test puts the p-value on the same side of the line.
+  - check_rows_codebook: all rows in the file were used, the file is the one recorded, and the columns match
+    the codebook.
+  - check_narration: each number in the report below "In plain words" matches a stored number, and the
+    direction words match the sign. It does not recompute anything.
+  - check_capped: for numeric outcomes, capping extreme values does not move the estimate much.
+  - Not recomputed by any check: the subgroup numbers and any comparison the plan did not fix.
+  Write this block without digits (spell counts as words), because check 5 reads it.
+- A next step: name what this test did not fix in advance (for example the headline arm or an added
+  comparison). Do not write "names its main question in advance".
+- Status: write "The verdict is in report.md". Never write that checks have not run yet.
 
 - Numbers are matched in the form they are written. A number followed by `%` is compared with 100 x a stored
   rate. A number in a sentence with the words "percentage points" is compared with 100 x a stored difference.
