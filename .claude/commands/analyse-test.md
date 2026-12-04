@@ -94,12 +94,12 @@ Hard rules:
 - Headline: the contract needs headline {outcome, arm}. Use the primary outcome from design.json and the first label in design.json treatment_labels. This rule was fixed by the command before this run, not chosen from results. Record it in choices.md, and describe it in writeup.md with the fixed headline sentence in docs/analysis_contract.md, word for word, as report.md does.
 
 Steps:
-1. Read the data file named in design.json. If checksum_file is not null, compare the file's SHA-256 with it and stop on a difference. Print the seed, rows, columns and column names. Before analysing, list your assumption about every column you use (meaning, unit, type, missing values) and compare it with data/README.md and <run>/codebook.json. Report every difference. For outcome columns check only type and missing count.
+1. Read the data file named in design.json. If checksum_file is not null, compare the file's SHA-256 with it and stop on a difference. A missing checksum_file key counts as null; say so. Print the seed, rows, columns and column names. Before analysing, list your assumption about every column you use (meaning, unit, type, missing values) and compare it with data/README.md and <run>/codebook.json. Report every difference. For outcome columns check only type and missing count.
 2. Row counts after every filter, merge or drop, with the reason. Build the row manifest from the contract. No row is dropped unless plan.md says so.
 3. Balance table on the design.json covariates: <run>/results/balance.csv with the columns named in the contract's report template, and the balance block of analysis.json. If there are no covariates, say so; the balance block is then empty.
 4. Effects of each treatment arm versus control, for every design.json outcome: difference in means, HC2 SE, 95% normal interval, two-sided p, alpha 0.05, relative change (for every outcome and every arm). Label the primary outcome primary and the rest secondary. State the estimand, estimator, SE and alpha in words before any number.
-5. The design.json subgroup, on the primary outcome, if subgroup is not null. Otherwise the subgroup block is null.
-6. <run>/results/analysis.json in the contract format, <run>/results/writeup.md in plain words answering design.json business_question with the fixed wording in the contract and the agent file (headline arm first, then the other arms in design.json order, whatever their p-values; the relative change for every outcome and arm), and <run>/choices.md listing every choice plan.md did not make.
+5. The design.json subgroup, on the primary outcome, if subgroup is not null. Otherwise the subgroup block is null. In writeup.md, subgroup numbers go only in a "## Subgroup" table; elsewhere describe the subgroup in words, without digits.
+6. <run>/results/analysis.json in the contract format, <run>/results/writeup.md in plain words answering design.json business_question with the fixed wording in the contract and the agent file (headline arm first, then the other arms in design.json order, whatever their p-values; the relative change for every outcome and arm; every interval bound with its unit; conclusions derived from the results in code, not fixed text; the definitions in the contract for n_groups, relative_change, pooled_sd and the balance control column), and <run>/choices.md listing every choice plan.md did not make.
 
 <PAUSE LINE>
 
@@ -130,13 +130,15 @@ Write `<run>/report.md` from the report template in docs/analysis_contract.md, i
 2. One line: "Every result number in this report comes from a file in <run>/results/ or from verdict.json."
 3. `## Method`: the fixed Method sentence, with the arm names from design.json.
 4. `## Balance`: the table from `<run>/results/balance.csv`, copied as is (or "No covariates were declared, so there is no balance table.").
+4b. `## Subgroup` (only if design.json names a subgroup): one row per level and arm from the subgroup block of analysis.json (level, arm, n_control, n_arm, estimate, 95% interval, p, with units). Every subgroup number goes here and nowhere below the In plain words heading.
 5. `## Checks`: one row per check from verdict_core.json; check_narration "not run yet".
 6. `## Expectation and result`: sign, size and range from expectation.md against the primary estimate per arm. If expectation.md or plan.md says the forecast is contaminated, say so and say it counts as no evidence for or against the expectation step.
 7. `## Audit`: "The auditor runs after the full checks. Its flags are added here. They do not change the verdict."
-8. `## In plain words` last: what was tested (with the fixed Method sentence) / terms (fixed p-value wording) / the fixed headline sentence / what happened (primary outcome first, then secondary outcomes labelled secondary, then the subgroup if any; within each outcome the headline arm first, then the other arms in design.json order, whatever their p-values; the relative change for every outcome and every arm) / what it suggests / what the verdict means (the fixed per-check scope wording, without digits) / what it cannot tell you / a next step (name what was not fixed in advance).
+8. `## In plain words` last: what was tested (with the fixed Method sentence) / terms (fixed p-value wording) / the fixed headline sentence / what happened (primary outcome first, then secondary outcomes labelled secondary, then the subgroup if any, in words without digits; within each outcome the headline arm first, then the other arms in design.json order, whatever their p-values; the relative change for every outcome and every arm) / what it suggests / what the verdict means (the fixed per-check scope wording, without digits; if NOT VERIFIED, name every failed check) / what it cannot tell you / a next step (name what was not fixed in advance).
 
 Rules for the report:
 - Every number in the plain-words section must be in `<run>/results/analysis.json` or the checks' output, rounded as written. Spell any other count as a word.
+- Every interval bound in the plain-words section carries its unit, written directly after the interval (for example "95% interval 0.50 to 0.86 percentage points").
 - Write "estimated effect" and "the data are consistent with". No "proves". No causal claim if design.json says assignment was not random.
 - Write the heading text of the In plain words section exactly once, as that heading. Never quote it anywhere else in report.md; check 5 starts reading at its first match.
 

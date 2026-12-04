@@ -54,6 +54,17 @@ headline:    {outcome, arm}
   `positions_sha256` is the SHA-256 (hex) of the 0-based row positions it analysed, sorted, written as decimal
   integers joined by commas with no spaces: `"0,1,2,3"`. Check 4 requires all rows to be used. A reason to drop
   rows is a design decision for intake, not something the analyst does silently.
+- **Definitions** (fixed after dry run B, as it did them):
+  - `n_groups` counts every arm present in the data, control included.
+  - `relative_change` is `estimate / mean_control`, stored as a ratio (0.26, not 26), and shown x100 as a
+    percent in writeup.md and report.md. It is null when `mean_control` is 0.
+  - Balance: `std_diff = (mean_arm - mean_control) / pooled_sd`, with
+    `pooled_sd = sqrt((sd_control^2 + sd_arm^2) / 2)`: control and arm get equal weight, and each SD uses n - 1.
+    In `results/balance.csv` the `control` column holds the control label from design.json.
+  - A `checksum_file` key that is missing from design.json is treated as null. The analyst says so in step 1.
+- Write-up conclusions are derived from the results in code (direction, whether an interval includes zero,
+  "the data are consistent with ..."), not typed as fixed text. Arm, outcome and unit names come from
+  design.json.
 - The write-up must not contain a result number that is not in this file, in `verdict.json` or in the other
   checks' output. Check 5 reads `report.md` for that.
 
@@ -67,6 +78,9 @@ Verdict: VERIFIED            (or NOT VERIFIED)  -- a line of its own
 ## Balance
 <the table from results/balance.csv, copied as is: covariate, arm, control, n_control, n_arm, mean_control,
  mean_arm, sd_control, sd_arm, pooled_sd, std_diff>
+## Subgroup
+<only if design.json names a subgroup: one row per level and arm from the subgroup block of analysis.json:
+ level, arm, n_control, n_arm, estimate, 95% interval, p, with units. Every subgroup number goes here.>
 ## Checks
 <one row per check: name and pass / fail / not applicable / warn>
 ## Expectation and result
@@ -116,6 +130,12 @@ its first match.
 - Relative change: give it for every outcome and every arm, in writeup.md and in report.md.
 - A next step: name what this test did not fix in advance (for example an added comparison or the subgroup
   outcome). Do not write "names its main question in advance".
+- Subgroup: its numbers go only in the `## Subgroup` table above the In plain words heading. The plain-words
+  section describes the subgroup in words, without digits.
+- Units: in the plain-words section every interval bound carries its unit. Write the unit directly after the
+  interval, for example "95% interval 0.50 to 0.86 percentage points" or "95% interval $0.49 to $1.05".
+- Failed checks: when the verdict is NOT VERIFIED, the plain-words section names every failed check, not only
+  the first.
 - What it cannot tell you: always include this sentence, word for word, with no digits: "No correction was made for testing several arms and outcomes. With several comparisons, one of them can cross the significance line by chance alone."
 - Status: write "The verdict is in report.md". Never write that checks have not run yet.
 

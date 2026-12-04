@@ -1,7 +1,16 @@
 """PreToolUse hook that enforces the expectation gate (plan.md section 10).
 
-Acts only when the calling agent is the expectation role (hook input field
-`agent_type == "expectation"`). Every other role passes untouched.
+Acts on two kinds of caller (hook input field `agent_type`):
+
+1. The expectation role: an allowlist, see below.
+2. The analyst and auditor roles (v1.7, after dry run B): a blocklist for
+   expectation files. A Read, Grep, Glob, Edit, Write or NotebookEdit on a path
+   whose file name is expectation.md (or a Glob/Grep pattern naming it), and any
+   Bash command containing "expectation.md", is denied (exit 2). Everything else
+   passes. Known limit: a Grep over a folder that holds an expectation.md, or a
+   Bash command that names the file by wildcard, is not caught.
+
+Every other caller (the main session, which has no agent_type) passes untouched.
 
 For the expectation role it is an allowlist and fails closed:
 - Read only plan.md, data/README.md, design.json and data/*_codebook.*
@@ -24,6 +33,9 @@ import os
 import sys
 
 EXPECTATION = "expectation"
+BLOCK_EXPECTATION_FOR = ("analyst", "auditor")
+EXP_NAME = "expectation.md"
+PATTERN_KEYS = ("pattern", "glob")
 READ_EXACT = ("plan.md", "data/README.md", "design.json")
 READ_GLOB = "data/*_codebook.*"
 WRITE_EXACT = ("expectation.md",)
@@ -75,6 +87,29 @@ def decide(payload: dict) -> tuple[bool, str]:
     return False, f"{tool} of {rel} is not on the expectation allowlist"
 
 
+def expectation_blocked(payload: dict) -> tuple[bool, str]:
+    """For analyst and auditor: (denied, reason) if the call touches an expectation.md."""
+    tool = payload.get("tool_name")
+    tin = payload.get("tool_input") or {}
+    if not isinstance(tin, dict):
+        return False, ""
+    if tool == "Bash":
+        cmd = tin.get("command")
+        if isinstance(cmd, str) and EXP_NAME in cmd:
+            return True, f"Bash command names {EXP_NAME}"
+        return False, ""
+    for k in PATH_KEYS:
+        v = tin.get(k)
+        if isinstance(v, str) and os.path.basename(os.path.normpath(v)) == EXP_NAME:
+            return True, f"{tool} of {v} (an {EXP_NAME})"
+    if tool in ("Glob", "Grep"):
+        for k in PATTERN_KEYS:
+            v = tin.get(k)
+            if isinstance(v, str) and EXP_NAME in v:
+                return True, f"{tool} pattern {v!r} names {EXP_NAME}"
+    return False, ""
+
+
 def _log(agent, tool, tin, verdict: str, reason: str) -> None:
     try:
         path = None
@@ -108,6 +143,18 @@ def main() -> None:
         return
 
     agent = payload.get("agent_type")
+    if agent in BLOCK_EXPECTATION_FOR:
+        try:
+            denied, reason = expectation_blocked(payload)
+        except BaseException as e:  # fail closed for this check too
+            denied, reason = True, f"internal error in expectation block ({type(e).__name__}), fail closed"
+        if not denied:
+            sys.exit(0)
+        _log(agent, payload.get("tool_name"), payload.get("tool_input"), "deny", reason)
+        sys.stderr.write(
+            f"EXPECTATION BLOCK: the {agent} role may not read expectation files ({reason}). "
+            "Do not try another route; report that you were blocked.\n")
+        sys.exit(2)
     if agent != EXPECTATION:
         sys.exit(0)  # other roles: no output, no effect
 
