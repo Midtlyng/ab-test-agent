@@ -1,6 +1,6 @@
 # plan.md
 
-Version 1.6, Thu 3 Dec 2026. These rules are fixed before any outcome value is read. Primary outcomes, covariates, subgroup and the thresholds in section 9 were confirmed by Emil on 12 Nov 2026. Changes go in the change log at the bottom, with a date and a reason.
+Version 1.7, Fri 4 Dec 2026. These rules are fixed before any outcome value is read. Primary outcomes, covariates, subgroup and the thresholds in section 9 were confirmed by Emil on 12 Nov 2026. Changes go in the change log at the bottom, with a date and a reason.
 
 ## 1. Question and sentence
 
@@ -168,3 +168,4 @@ Any of these means the claim "fewer wrong decisions" is not supported, and the r
     - No separate human forecast for Hillstrom. Reason: Emil has seen Hillstrom results before (M4), so his guess would not be a pre-data forecast. The expectation sub-agent gives the only pre-data forecast. Sections 4.1 and 10 and the AGENTS.md gate line are changed to match.
     - Intake built as `src/07_intake.py` (library `src/my_analysis/intake.py`, tests `tests/test_intake.py`). It writes `design.json` and `codebook.json` at the root. The first question captures the business question in plain words, stored as `business_question` in `design.json`.
 - v1.6, Thu 3 Dec 2026. Decided by Emil after the Hillstrom expectation run (M33). The expectation sub-agent (Claude Opus 5.5) said its forecast draws on remembered published Hillstrom results. With M4, there is no clean pre-data forecast for Hillstrom, so the role section 4.1 gives the expectation step fails on real data. The expectation step is evaluated only on generated data, as section 9 already allows. The Hillstrom `expectation.md` is kept, labelled contaminated, and the report still states the gap. It counts as no evidence for or against the expectation step. `expectation.md` was saved by the orchestrator from the sub-agent's denied Write, word for word (M31). The run's write was pre-approved, which deviates from (a) (M32).
+- v1.7, Fri 4 Dec 2026. Decided by Emil after the hand recomputation was recorded (`docs/hand_recompute.md`). AGENTS.md: the write list gains `docs/`. Only the orchestrator writes there, and only in build sessions. The expectation, analyst and auditor roles, and any graded run, do not. Reason: the hand recomputation (sections 9.4 and 12) and the run comparison (section 9.4) are kept in `docs/`, which the write list did not include.
