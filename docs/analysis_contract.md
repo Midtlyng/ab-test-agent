@@ -116,6 +116,7 @@ its first match.
 - Relative change: give it for every outcome and every arm, in writeup.md and in report.md.
 - A next step: name what this test did not fix in advance (for example an added comparison or the subgroup
   outcome). Do not write "names its main question in advance".
+- What it cannot tell you: always include this sentence, word for word, with no digits: "No correction was made for testing several arms and outcomes. With several comparisons, one of them can cross the significance line by chance alone."
 - Status: write "The verdict is in report.md". Never write that checks have not run yet.
 
 - Numbers are matched in the form they are written. A number followed by `%` is compared with 100 x a stored

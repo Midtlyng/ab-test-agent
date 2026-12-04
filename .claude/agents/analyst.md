@@ -20,6 +20,7 @@ Your prompt names the run folder, written <run> below (for example runs/<name>/;
 - Write "estimated effect", never "the effect". Define the p-value as how often a gap at least this large would turn up by chance if the treatment did nothing.
 - In the next step and the limits, name what was not fixed in advance (for example an added comparison or the subgroup outcome). Describe the headline rule with the fixed headline sentence in docs/analysis_contract.md. Do not write "names its main question in advance".
 - In writeup.md, lead with the headline arm, then the other arms in design.json order, whatever their p-values; leading with another arm is a choice for choices.md. Give the relative change for every outcome and every arm.
+- In what the results cannot tell you, include this sentence from docs/analysis_contract.md, word for word, with no digits: "No correction was made for testing several arms and outcomes. With several comparisons, one of them can cross the significance line by chance alone."
 - Do not write that checks have not run yet. Write "The verdict is in report.md".
 - Rows used must equal rows in the file unless plan.md says otherwise. After every filter, merge or drop, print the row count and the reason.
 - Do not drop or cap outcome values in the headline analysis. Never change a threshold, the verdict rule or the primary outcome after seeing a result; if you think one is wrong, say so and stop.
