@@ -78,7 +78,13 @@ def test_empty_run_folder_is_allowed(root):
     assert (root / "runs/r1/record.md").is_file()
 
 
-@pytest.mark.parametrize("name", ["../x", "a/b", "", ".hidden"])
+def test_leading_underscore_accepted(root):
+    """Dry-run folders are named runs/_dry_*/ (plan v1.7, .gitignore)."""
+    prepare_run(root, "_dry_a", ".", "expectation.md")
+    assert (root / "runs/_dry_a/record.md").is_file()
+
+
+@pytest.mark.parametrize("name", ["../x", "a/b", "", ".hidden", ".", "..", "_/x", "-a"])
 def test_refuses_bad_run_names(root, name):
     with pytest.raises(RunSetupError):
         prepare_run(root, name, ".", "expectation.md")

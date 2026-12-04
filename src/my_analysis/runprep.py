@@ -20,7 +20,7 @@ from pathlib import Path
 from .jsonio import dumps, read_json, sha256_file
 
 PATH_KEYS = ("data_file", "checksum_file")
-NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]*$")
+NAME_RE = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_-]*$")
 
 
 class RunSetupError(Exception):
