@@ -22,7 +22,7 @@ write the same keys. If a key is missing the matching check fails; it never gues
 | key | meaning |
 |---|---|
 | data_file | file name, default data.csv |
-| id_col | id column, or null (Hillstrom has none: duplicates are then not tested) |
+| id_col | id column, or null if the data have none (duplicates are then not tested) |
 | group_col, control_label, treatment_labels | the arm column, the control value, the list of treatment values |
 | intended_split | share per arm label, or null if unknown (then the sample-ratio test is skipped) |
 | outcomes | list of `{name, type}`, type `binary` or `numeric`. The first listed binary or numeric outcome named in `primary_outcome` is the headline. |
@@ -81,21 +81,25 @@ plain-words block (`plain_block()` in `src/my_analysis/verifiers/check_narration
 heading must pass check 5. So the plain-words block is the last section, and every other section, including
 the balance table, goes above it.
 
-Fixed wording. Use these sentences as written. Arm, outcome and dataset names may change; nothing else.
+Fixed wording. Use these sentences as written. Fill `<treatment arm>` from `treatment_labels` and `<control arm>`
+from `control_label` in design.json, one sentence per treatment arm where needed. Change nothing else.
+
+Never write the heading text of the In plain words section anywhere else in report.md; check 5 starts reading at
+its first match.
 
 - Method (first paragraph of "What was tested", and the `## Method` section): "The estimated effect is the
-  average effect of being assigned to each e-mail, compared with no e-mail. The estimator is the difference in
-  means. The standard errors are robust (HC2). The interval is a 95% normal interval, the p-value is two-sided,
-  and the line used is alpha 0.05."
+  average effect of being assigned to each treatment arm versus control (<treatment arm> versus <control arm>).
+  The estimator is the difference in means. The standard errors are robust (HC2). The interval is a 95% normal
+  interval, the p-value is two-sided, and the line used is alpha 0.05."
 - p-value (glossary): "The p-value says how often a gap at least this large would turn up by chance if the
-  e-mail did nothing."
+  treatment did nothing."
 - Effects are always "estimated effect", never "the effect".
 - What the verdict means. VERIFIED means the analysis passed these checks, and nothing more:
   - check_assignment: the group sizes fit the intended split, and the groups are balanced on the covariates
-    named in advance in design.json. Other columns known before the e-mail are not tested.
-  - check_estimators: for each main comparison (each reported outcome, each treatment arm, all customers), the
-    estimate and its standard error were recomputed from the raw file and agree, and a covariate-adjusted
-    estimate agrees with the difference in means.
+    named in advance in design.json. Other columns known before assignment are not tested.
+  - check_estimators: for each main comparison (each reported outcome, each treatment arm versus control, all rows),
+    the estimate and its standard error were recomputed from the raw file and agree, and, when covariates are
+    declared, a covariate-adjusted estimate agrees with the difference in means.
   - check_permutation: for each main comparison, a shuffle test puts the p-value on the same side of the line.
   - check_rows_codebook: all rows in the file were used, the file is the one recorded, and the columns match
     the codebook.
