@@ -12,7 +12,7 @@ On 3 Dec I chose the full build over a lean version. Looking back, I over-built 
 
 ## 2. What went wrong
 
-mistakes.md has 63 entries. The planner (the separate Claude chat I planned with) is behind 25 of them, the Claude Code agent behind 21, the models inside the runs behind 8, the contract and command I built behind 4, and I am named in only 2. The ones that mattered fall into four groups.
+mistakes.md has 63 entries. The planner (the separate Claude chat I planned with) is behind 25 of them, the Claude Code agent behind 21, the models inside the runs behind 8, the contract and command I built behind 4, and I am named in only 2, with the auditor, a verifier and the tool one each. The ones that mattered fall into four groups.
 
 **Contamination.** Before any forecast was written, the planner opened the Hillstrom file and wrote per-arm averages into the codebook and into our chat, so my own forecast was not clean (M4). The expectation agent then said its forecast drew on published Hillstrom results it remembered (M33). It forecast about +0.65 percentage points for the men's e-mail, and the result was +0.68. That is evidence of memory, not skill. The analysts recalled results too (M35), and in the Sonnet rerun both the analyst and the auditor reported "numbers recalled". The command stopped as designed, and I decided to continue, before seeing any result of that run (M58).
 

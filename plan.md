@@ -1,6 +1,6 @@
 # plan.md
 
-Version 1.8, Sat 5 Dec 2026. These rules are fixed before any outcome value is read. Primary outcomes, covariates, subgroup and the thresholds in section 9 were confirmed by Emil on 12 Nov 2026. Changes go in the change log at the bottom, with a date and a reason.
+Version 1.9, Sat 5 Dec 2026. These rules are fixed before any outcome value is read. Primary outcomes, covariates, subgroup and the thresholds in section 9 were confirmed by Emil on 12 Nov 2026. Changes go in the change log at the bottom, with a date and a reason.
 
 ## 1. Question and sentence
 
@@ -193,3 +193,4 @@ Any of these means the claim "fewer wrong decisions" is not supported, and the r
   - 5 Dec 2026, rerun in runs/sonnet/: the analyst and the auditor both reported RECALL: numbers recalled. Emil decided to continue from stage 6 after the analyst's stop, before seeing any result of the run (runs/sonnet/record.md, Deviation). The run is not blind to published results. The checks recompute the main comparisons but not the subgroup numbers, the balance table or relative changes.
   - Report wording from the run 2 and run 3 audits (5 Dec 2026, after all graded runs; M62). writeup.md and report.md give the same answer to each part of the business question, and a subgroup difference the plan did not ask to test is descriptive only. Fixed sentence: the subgroup outcome is the primary outcome, set by the command's rule, not by the plan or the analyst. The source line names results/, verdict_core.json and verdict.json, and expectation.md for the forecast figures. 0/1 outcomes are described as a change in the share of customers who did it. The check scope says that no check recomputes the subgroup numbers, the balance table, the group means or the relative changes. The run 1 to 3 reports are not changed.
 - v1.8, 5 Dec 2026. reflection.md and README.md added to the AGENTS.md write list, Orchestrator in build sessions only. Reason: both are hand-in files, and the write list was built for the agent roles during runs, so neither was on it. The reflection was copied into the repo by Emil from his planning folder (folder rule unchanged).
+- v1.9, 5 Dec 2026. Stale status lines in §9, §10, §12 and §14 updated before hand-in (4132500); no rule changed.
