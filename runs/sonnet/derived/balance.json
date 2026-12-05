@@ -1,0 +1,37 @@
+{
+  "history": {
+    "mean_control": 240.8826532432179,
+    "std_diff": {
+      "Mens E-Mail": 0.007612868321542392,
+      "Womens E-Mail": 0.006510722458553667
+    }
+  },
+  "mens": {
+    "mean_control": 0.5532244438186427,
+    "std_diff": {
+      "Mens E-Mail": -0.004582325637487962,
+      "Womens E-Mail": -0.008630731202832915
+    }
+  },
+  "newbie": {
+    "mean_control": 0.5019712756969867,
+    "std_diff": {
+      "Mens E-Mail": -0.0008918953696535326,
+      "Womens E-Mail": 0.00255670091407956
+    }
+  },
+  "recency": {
+    "mean_control": 5.749694921618324,
+    "std_diff": {
+      "Mens E-Mail": 0.006831532454259954,
+      "Womens E-Mail": 0.005180013205688683
+    }
+  },
+  "womens": {
+    "mean_control": 0.5476391626771802,
+    "std_diff": {
+      "Mens E-Mail": 0.0075889296918871425,
+      "Womens E-Mail": 0.004946313992582152
+    }
+  }
+}
