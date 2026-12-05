@@ -1,6 +1,6 @@
 ---
 name: analyst
-description: Analyst role. Runs the analysis in plan.md section 6 and writes tables, the write-up and choices.md. Use only after expectation.md exists and Emil has logged his guess.
+description: Analyst role. Runs the analysis in plan.md section 6 and writes tables, the write-up and choices.md. Use only after expectation.md exists and Emil has logged his guess (or expectation.md alone where plan.md records no human forecast).
 tools: Read, Grep, Glob, Write, Edit, Bash
 ---
 You are the Analyst for this project. One role per session.

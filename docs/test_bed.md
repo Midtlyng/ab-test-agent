@@ -5,14 +5,13 @@ Everything here runs on generated data with a known true effect. No real outcome
 ## Setup (once)
 
 ```
-uv add scipy numpy
-uv add --dev pytest
+uv sync
 ```
 
 ## Commands
 
 ```
-uv run pytest -q                                                   # 53 tests of the checks and the generator
+uv run pytest -q                                                   # 105 tests (5 Dec 2026)
 uv run python src/03_make_data.py --seed 1 --family shop --out runs/shop_1
 uv run python src/04_run_checks.py runs/shop_1 --core-only         # checks 1, 2, 3, 4, 6 (needs results/analysis.json)
 uv run python src/04_run_checks.py runs/shop_1                     # all six (needs report.md); writes verdict.json
@@ -32,7 +31,8 @@ families shop and app, and not while thresholds are frozen with `--set`.
 | `src/my_analysis/verifiers/` | the six checks, `run_all.py`, `thresholds.json` and `thresholds.sha256` (frozen) |
 | `src/my_analysis/verdict.py` | the verdict rule |
 | `src/my_analysis/mutations.py` | scenarios S1a to S7, pipeline, scoring |
-| `tests/` | known-answer and must-fail tests for each check, the generator and the freeze |
+| `intake.py`, `runprep.py`, `expectation_gate.py`, `jsonio.py` | intake, run set-up for /analyse-test, gate hook, JSON writer |
+| `tests/` | known-answer and must-fail tests for each check, the generator and the freeze, the gate hook, intake and run set-up |
 | `docs/analysis_contract.md` | the files and keys the checks read (the real analyst must write them) |
 | `docs/loop_a_protocol.md`, `mutation_results/loop_a_log.md` | tuning protocol written first, then the log |
 | `mutation_results/*_summary.md` | scored results. `final_dev` and `heldout` are the two that matter. |

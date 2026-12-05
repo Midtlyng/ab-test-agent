@@ -97,7 +97,7 @@ Measured on generated experiments with held-out seeds and held-out generator var
 3. Truth. Among clean experiments reported VERIFIED, the 95% interval misses the true effect in more than 10% (5% is expected by chance).
 4. Real data (v1.5, written before any real-data run). The three planned Hillstrom runs (run 1 step by step with Opus 5.5, run 2 autonomous with Opus 5.5, the rerun autonomous with Sonnet 5.5) do not agree on (1) the verdict and (2) the sign of the headline conversion effect for each e-mail arm versus No E-Mail. Or Emil's hand recomputation, done without the agent, does not match run 1's headline estimate to the reported precision. Any disagreement counts as the plan being wrong on stability. It is reported in `docs/run_comparison.md` and the reflection, not fixed. Limit: three runs are fewer than five and mix run mode and model. So agreement is weaker evidence than five identical reruns, and a disagreement cannot be pinned on mode or model alone.
 
-Status on generated data, held-out seeds and variants, thresholds frozen, scored once on 12 Nov 2026 (`mutation_results/heldout_summary.md`). 1. Detection: 96.7% over the detectable set, but **S4a (arm sizes off) is 66.7%, below 75%**: the 52/48 level is below what the sourced threshold can see. 2. False alarms: 5.2% of 400 clean experiments (1.7% on the tuning data). 3. Truth: the interval misses in 6.4% of VERIFIED clean arm comparisons. 4. Real data: not yet run.
+Status on generated data, held-out seeds and variants, thresholds frozen, scored once on 12 Nov 2026 (`mutation_results/heldout_summary.md`). 1. Detection: 96.7% over the detectable set, but **S4a (arm sizes off) is 66.7%, below 75%**: the 52/48 level is below what the sourced threshold can see. 2. False alarms: 5.2% of 400 clean experiments (1.7% on the tuning data). 3. Truth: the interval misses in 6.4% of VERIFIED clean arm comparisons. 4. Real data (5 Dec 2026): the three runs agree on the verdict and both conversion signs, and the hand recomputation matches run 1; not triggered (`docs/run_comparison.md`).
 
 Any of these means the claim "fewer wrong decisions" is not supported, and the reflection says so. The expectation step is reported separately. If its range misses the result in most generated runs, it adds nothing and I say that.
 
@@ -106,8 +106,8 @@ Any of these means the claim "fewer wrong decisions" is not supported, and the r
 - No outcome value, average, count or plot is read before `expectation.md` exists and Emil has logged his own guess. For Hillstrom, `expectation.md` alone (v1.5, M4).
 - Order. Design description, Emil's guess, the agent's expectation, then the rows. For Hillstrom there is no separate guess by Emil (v1.5, M4).
 - Log prompt, output, model and date for each step.
-- Enforcement. The expectation agent has only Read and Write. A PreToolUse hook (src/my_analysis/expectation_gate.py, onFailure block) lets it read only plan.md, data/README.md, data/*_codebook.* and design.json, and write only expectation.md. The gate test in docs/gate_test_<date>.md is the evidence.
-- Known breaches so far are in `mistakes.md` (M4, M8). The reflection states which forecasts are contaminated.
+- Enforcement. The expectation agent has only Read and Write. A PreToolUse hook (src/my_analysis/expectation_gate.py, onFailure block) lets it read only plan.md, data/README.md, data/*_codebook.* and design.json, and write only expectation.md. It also denies the analyst and auditor any tool call naming an expectation.md (known gaps: folder Grep, Bash wildcard). The gate test in docs/gate_test_<date>.md is the evidence.
+- Known breaches so far are in `mistakes.md` (M4, M8, M33, M51). The reflection states which forecasts are contaminated.
 
 ## 11. Freeze and loops
 
@@ -120,9 +120,9 @@ Any of these means the claim "fewer wrong decisions" is not supported, and the r
 ## 12. Test beds and evidence
 
 - `src/03_make_data.py` (library `src/my_analysis/datagen.py`). Generated experiments with a known true effect.
-- `src/04_run_checks.py` and `tests/`. The checks and 53 tests of them (`docs/test_bed.md`).
+- `src/04_run_checks.py` and `tests/`. The checks and 105 tests (5 Dec 2026) (`docs/test_bed.md`).
 - Seeded mistakes in `seeded_mistakes.md`, injected by `src/05_mutation_test.py`, which records detection and false alarms.
-- Real data. Hillstrom (main), Cookie Cats (second, optional from v1.5). Downloaded by script, not shipped. See `data/README.md`.
+- Real data. Hillstrom (main), Cookie Cats (second, optional from v1.5; not run). Downloaded by script, not shipped. See `data/README.md`.
 - Hand recomputation of one headline number without the agent.
 - `mistakes.md`, `reflection.md`, `README.md`.
 
@@ -143,7 +143,7 @@ Any of these means the claim "fewer wrong decisions" is not supported, and the r
 - An arm-size imbalance of 2 points (52/48) is below what the sourced sample-ratio threshold can see at 600 to 5,000 customers (about 15% power at 3,000). Detection is 15% to 18% at that level, 82% at 55/45 and 99% at 60/40.
 - On held-out generated data about 5% of clean experiments end NOT VERIFIED (1.7% on the tuning data), up to 8.8% for the heavy-tailed variant. Expect roughly one clean real-data run in twenty to be flagged.
 - Check 2 cannot see a negated estimate that is within 0.01 SE of zero. Check 5 misses about 0.3% of single changed numbers, where the new value coincides with a neighbouring number on a near-zero gap.
-- Cookie Cats is optional (v1.5). If it is not done by Sat 5 Dec 2026, it is recorded here as a limit: one real dataset only.
+- Cookie Cats was not run (v1.5). One real dataset only.
 - Section 9.4 uses three runs that mix run mode and model, not five identical reruns (v1.5).
 
 ## 15. Change log

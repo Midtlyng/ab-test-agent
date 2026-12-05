@@ -12,7 +12,7 @@ On 3 Dec I chose the full build over a lean version. Looking back, I over-built 
 
 ## 2. What went wrong
 
-mistakes.md has 62 entries. The planner (the separate Claude chat I planned with) is behind 24 of them, the Claude Code agent behind 21, the models inside the runs behind 8, the contract and command I built behind 4, and I am named in only 2. The ones that mattered fall into four groups.
+mistakes.md has 63 entries. The planner (the separate Claude chat I planned with) is behind 25 of them, the Claude Code agent behind 21, the models inside the runs behind 8, the contract and command I built behind 4, and I am named in only 2. The ones that mattered fall into four groups.
 
 **Contamination.** Before any forecast was written, the planner opened the Hillstrom file and wrote per-arm averages into the codebook and into our chat, so my own forecast was not clean (M4). The expectation agent then said its forecast drew on published Hillstrom results it remembered (M33). It forecast about +0.65 percentage points for the men's e-mail, and the result was +0.68. That is evidence of memory, not skill. The analysts recalled results too (M35), and in the Sonnet rerun both the analyst and the auditor reported "numbers recalled". The command stopped as designed, and I decided to continue, before seeing any result of that run (M58).
 
@@ -30,7 +30,7 @@ The second cause is that an instruction is not a control. Almost every rule that
 
 The third cause is the dataset I chose. Hillstrom is public and has been analysed many times, so no model can analyse it blind, and the expectation step cannot be tested on it. That is not a bug in the agent. It is a property of the setup, and I only saw it once the expectation agent told me (M33).
 
-The 2 entries under my name understate my part. I approved every planner proposal and almost every action. Several commits were made before I had read the diff, and the M40 prompt ran in acceptEdits before I caught it. Many of the planner's 24 mistakes passed through me.
+The 2 entries under my name understate my part. I approved every planner proposal and almost every action. Several commits were made before I had read the diff, and the M40 prompt ran in acceptEdits before I caught it. Many of the planner's 25 mistakes passed through me.
 
 ## 4. How I found out
 

@@ -1,5 +1,7 @@
 # P2 output: verifier defaults, tool list, hosting (Thu 12 Nov 2026)
 
+Starting values from 12 Nov. Loop A changed some; the frozen values are in `src/my_analysis/verifiers/thresholds.json` and plan §7, and the file names in §2 were replaced by `results/analysis.json` (docs/analysis_contract.md).
+
 Rule for this file: every number is marked SOURCED (a page I read says it), CONVENTION (widely used, one source mentions it), or MINE (my design choice, to be tuned on generated data with held-out seeds, then frozen). No real-data outcome was used. Source quality is mixed: three are peer-reviewed (Phipson & Smyth, Lin, Fabijan et al. via a secondary page); the rest are vendor docs and blogs. I could not read Kohavi, Tang & Xu (2020) itself (paywalled); it is cited only through its publisher summary.
 
 ## 1. Defaults table
