@@ -1,0 +1,26 @@
+# choices.md - run autonomous (Analyst, Claude Opus 5.5, 5 Dec 2026)
+
+Every choice below was made by the analyst and is not set by plan.md, unless marked "set by the command" or "set by the contract".
+
+1. Headline {outcome: conversion, arm: Mens E-Mail}. Set by the command before this run: the primary outcome in design.json and the first label in treatment_labels. Not chosen from results. writeup.md uses the fixed headline sentence from docs/analysis_contract.md word for word.
+2. Order: the headline arm (Mens E-Mail) leads, then Womens E-Mail, in design.json order, for every outcome. No other arm leads anywhere.
+3. Outcome order in writeup.md: the primary outcome (conversion) first, then the secondary outcomes in design.json order (visit, spend).
+4. Seed 20261205, set in 01_common.py and printed by every script. No step draws random numbers.
+5. HC2 SE computed as the OLS sandwich on [1, arm indicator] for the two groups being compared (control and one arm), and cross-checked against the closed form sqrt(s_c^2/n_c + s_a^2/n_a) with n - 1 variances. The script stops if they disagree. Each arm comparison uses only the control and that arm's rows, not a regression on all three arms at once (with HC2 and arm dummies the SE is the same).
+6. 95% normal interval: estimate +/- 1.959964 x SE (scipy norm.ppf(0.975)). p from the normal distribution, two-sided.
+7. Subgroup outcome: conversion, the primary outcome. Plan section 6 names the subgroup (newbie) but not its outcome. The command prompt said "on the primary outcome". Not fixed in advance by plan.md.
+8. Subgroup levels are keyed "0" and "1" as strings, as in the contract. In words, level 1 is "new customers" and level 0 "customers who were not new".
+9. ADDED COMPARISON, not fixed in advance: within the subgroup, the gap between the two levels' estimated effects (level 1 minus level 0) for each arm, SE sqrt(se_0^2 + se_1^2) (the levels hold different customers), 95% normal interval, two-sided p. Written to results/subgroup_difference.csv by 05_subgroup.py and shown in the writeup.md Subgroup section. Reason: the business question asks whether the e-mails work differently for new customers, and comparing whether two separate intervals include zero does not answer that. It is not in analysis.json (the contract has no key for it), so no verifier checks it. It adds to the multiple-comparison problem.
+10. Spend unit: design.json gives no unit for spend, so writeup.md writes "in the outcome's own units", following the contract. data/README.md and codebook.json both say USD. I did not use USD in the write-up.
+11. Number format in writeup.md: binary differences x100 with two decimals, in percentage points; spend with two decimals; p with three decimals, or "p < 0.001" when below 0.001; relative change x100 with one decimal and a sign; control and arm averages for binary outcomes as percents with two decimals; balance std_diff with four decimals and the control mean with three decimals.
+12. Conclusion rules in code (07_writeup.py): "higher" or "lower" from the sign of the estimate; "the interval does (not) include zero" from ci_low <= 0 <= ci_high; "the data are consistent with ..." built from those. No size words. The script stops if it finds a size word, "proves" or "the effect", except in the fixed p-value sentence ("at least this large"), and it stops if the words-only subgroup section has a digit.
+13. writeup.md includes a balance table of std_diff per covariate and arm with the control mean, taken from analysis.json. It states no balance threshold, because no file defines one for the write-up. The balance test is left to check 1.
+14. writeup.md has a "New customers, in words" section that describes the subgroup without digits, apart from the "## Subgroup" table.
+15. Limits added beyond the fixed multiple-testing sentence: the results apply to this file and test window; spend mixes buying and amount; the subgroup outcome and gap comparison were not fixed in advance; an interval that includes zero does not show there is no difference.
+16. Intermediate files go to derived/ as JSON (rows.json, balance.json, effects.json, subgroup.json). write_derived in 01_common.py stops if a file exists with different content, so nothing is overwritten silently. Identical reruns leave the file unchanged and print that.
+17. Results files (analysis.json, balance.csv, subgroup_difference.csv, writeup.md) are regenerated on each run of their one script.
+18. Checksum file parsing: use the line whose file name matches the data file's base name, or the only line if there is just one.
+19. Column assumptions were written in 02_load_and_check.py and compared with a hand transcription of the data/README.md table, and with codebook.json read by code. For outcomes, only type and missing count were checked.
+20. Columns history_segment, zip_code and channel are not used, as plan section 6 and data/README.md specify.
+21. A Python __pycache__ folder that importlib created in src/ was deleted after the run, so that src/ holds only numbered files.
+22. The write-up says that, because design.json gives assignment as random, a gap between arms can be read as an estimated effect of the e-mail. This sentence comes from the design.json "assignment" field in code. If assignment is not random, the code writes a no-causal-claim sentence instead.

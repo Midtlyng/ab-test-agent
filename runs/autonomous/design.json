@@ -1,0 +1,46 @@
+{
+  "alpha": 0.05,
+  "assignment": "random",
+  "business_question": "Do the men's or women's emails make people buy more, and does it work differently for new customers?",
+  "checksum_file": "../../data/hillstrom_email.sha256",
+  "control_label": "No E-Mail",
+  "covariates": [
+    "recency",
+    "history",
+    "mens",
+    "womens",
+    "newbie"
+  ],
+  "data_file": "../../data/raw/hillstrom_email.csv",
+  "group_col": "segment",
+  "id_col": null,
+  "intake": {
+    "date": "2026-12-03",
+    "version": "1.0"
+  },
+  "intended_split": {
+    "Mens E-Mail": 0.3333333333333333,
+    "No E-Mail": 0.3333333333333333,
+    "Womens E-Mail": 0.3333333333333333
+  },
+  "outcomes": [
+    {
+      "name": "conversion",
+      "type": "binary"
+    },
+    {
+      "name": "visit",
+      "type": "binary"
+    },
+    {
+      "name": "spend",
+      "type": "numeric"
+    }
+  ],
+  "primary_outcome": "conversion",
+  "subgroup": "newbie",
+  "treatment_labels": [
+    "Mens E-Mail",
+    "Womens E-Mail"
+  ]
+}

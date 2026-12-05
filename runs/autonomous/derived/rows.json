@@ -1,0 +1,27 @@
+{
+  "checksum_status": "match",
+  "columns": [
+    "recency",
+    "history_segment",
+    "history",
+    "mens",
+    "womens",
+    "zip_code",
+    "newbie",
+    "channel",
+    "segment",
+    "visit",
+    "conversion",
+    "spend"
+  ],
+  "differences": [
+    "spend: data/README.md and codebook.json give unit USD; design.json gives no unit for spend, so the write-up says 'in the outcome's own units' (contract rule)",
+    "recency: analyst assumed unit 'months'; codebook.json gives no unit (README says 'Months since last purchase')",
+    "segment: codebook.json role 'group', README role 'treatment' (same meaning)",
+    "mens/womens: README notes they are not exclusive; analyst made no exclusivity assumption"
+  ],
+  "n_file": 64000,
+  "n_groups": 3,
+  "n_used": 64000,
+  "positions_sha256": "ce276458f9683b2c6c45b451f802d2ad5b914ab553330e85cc87e9cc131ebd54"
+}
