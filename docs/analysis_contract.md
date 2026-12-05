@@ -122,8 +122,8 @@ its first match.
   - check_narration: each number in the report below the plain-words heading matches a stored number, and
     the direction words match the sign. It does not recompute anything.
   - check_capped: for numeric outcomes, capping extreme values does not move the estimate much.
-  - Not recomputed by any check: the subgroup numbers, the balance table, the relative changes and any
-    comparison the plan did not fix.
+  - Not recomputed by any check: the subgroup numbers, the balance table, the group means, the relative
+    changes and any comparison the plan did not fix.
   Write this block without digits (spell counts as words), because check 5 reads it.
 - Headline sentence (in writeup.md and in report.md, word for word the same): "The headline comparison is
   <primary outcome> for <headline arm> versus <control arm>. It was fixed before this run by a rule (the primary
