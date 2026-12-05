@@ -100,6 +100,8 @@ Hillstrom assignment was random, so these are estimated effects of the e-mails o
 
 **Three-run agreement** (`docs/run_comparison.md`, `plan.md` §9.4). The three Hillstrom runs agree on the verdict and on the sign of the conversion effect for both arms. The hand recomputation matches run 1 at four decimals. The stability criterion was not triggered. Equal numbers on one file with one fixed specification are what correct code should give. This does not show that the tool leads to fewer wrong decisions.
 
+Fresh clone (5 Dec 2026): cloned from GitHub into an empty folder and followed section 3 as written. uv sync, both downloads with matching checksums, and 105 tests passed.
+
 ## 6. Limits
 
 - One real dataset. Cookie Cats was not run.
