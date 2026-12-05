@@ -18,6 +18,28 @@ In mistakes.md, 'planner' is the separate Claude chat used for planning, 'agent'
 
 The rules behind everything are in `plan.md`.
 
+## Brief checklist
+
+For a reviewer, human or agent, checking the repo against the course brief.
+
+| Brief requirement | Where it is | Status |
+|---|---|---|
+| Analysis that fits the data and question, correct interpretation (50%) | [plan.md](plan.md) §6, [results/writeup.md](results/writeup.md), [report.md](report.md), [runs/autonomous/report.md](runs/autonomous/report.md), [runs/sonnet/report.md](runs/sonnet/report.md), [audit.md](audit.md) | Done. Three runs, all VERIFIED. The audit flags are in each audit.md. |
+| Reflection: what went wrong, why, implication for relying on the agent (30%) | [reflection.md](reflection.md) | Done |
+| Verification: what was checked, how, against what (20%) | [src/my_analysis/verifiers/](src/my_analysis/verifiers/), [verdict.json](verdict.json), [mutation_results/heldout_summary.md](mutation_results/heldout_summary.md), [docs/dry_runs.md](docs/dry_runs.md), [docs/run_comparison.md](docs/run_comparison.md), section 5 below | Done. One kill criterion failed on generated data (S4a, 66.7% against 75%). |
+| AGENTS.md and plan.md (question, theory, result that would prove you wrong) | [AGENTS.md](AGENTS.md), [plan.md](plan.md) §1, §2, §9 | Done |
+| data/README.md (columns, meaning, units) | [data/README.md](data/README.md), [data/hillstrom_codebook.json](data/hillstrom_codebook.json) | Done |
+| Data report with three claims hand-checked (session 1) | none | **Not in the repo.** A search of the tracked files and the git history found no data report and no record of three hand-checked claims. |
+| Main analysis run twice: step by step and autonomous | Run 1, step by step: [docs/analysis_run_1/record.md](docs/analysis_run_1/record.md). Run 2, autonomous: [runs/autonomous/record.md](runs/autonomous/record.md) | Done |
+| List of choices the agent made without being asked | [choices.md](choices.md), [runs/autonomous/choices.md](runs/autonomous/choices.md), [runs/sonnet/choices.md](runs/sonnet/choices.md) | Done, one list per run |
+| Headline number recomputed without the agent | [docs/hand_recompute.md](docs/hand_recompute.md) | Done. It matches run 1 at four decimals. The script was written by the planning chat and run by Emil. |
+| Rerun in a fresh session or another model, differences explained | [runs/sonnet/](runs/sonnet/), [docs/run_comparison.md](docs/run_comparison.md) | Done, with Sonnet 5.5. The run continued after its analyst reported recalled numbers (M58). |
+| mistakes.md complete | [mistakes.md](mistakes.md) | 63 entries (M1 to M63), last added 5 Dec 2026 |
+| Every number from a file in results/; seeds fixed; model name logged per call | Check 5 ([check_narration.py](src/my_analysis/verifiers/check_narration.py)); seeds in each choices.md and record; models in [docs/analysis_run_1/record.md](docs/analysis_run_1/record.md), [docs/audit_run_1/record.md](docs/audit_run_1/record.md), [docs/expectation_run/record.md](docs/expectation_run/record.md) and each `runs/<name>/record.md` | Done for the graded runs. Check 5 covers only the plain-words block of each report. Build sessions do not log each model call. |
+
+Tool: Claude Code instead of OpenCode, approved by the professor on 12 Nov 2026 (journal entry, outside the repo).
+Both datasets are public and hold no personal data; the raw files are not shipped.
+
 ## 2. How it works
 
 **Roles.** Each role is a separate agent. They hand work over through files (`plan.md` §5).
