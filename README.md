@@ -135,6 +135,6 @@ The CSVs are not in the repo. Hillstrom states no licence, and the Cookie Cats l
 
 Credits: Kevin Hillstrom, MineThatData E-Mail Analytics and Data Mining Challenge (2008). Cookie Cats: Tactile Entertainment, via DataCamp and Kaggle (yufengsui/mobile-games-ab-testing). Sources for the check defaults are in `docs/verifier_defaults.md`.
 
-Code licence: All rights reserved. Shared with the course grader for assessment.
+Code licence: all rights reserved.
 
 The brief names OpenCode. This project uses Claude Code instead, which the professor has approved.

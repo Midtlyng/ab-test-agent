@@ -10,7 +10,7 @@ Status: column definitions checked on 2026-11-12 against the text of the Hillstr
 - Source: Kevin Hillstrom, MineThatData E-Mail Analytics and Data Mining Challenge (2008-03-20). Downloaded from `http://www.minethatdata.com/Kevin_Hillstrom_MineThatData_E-MailAnalytics_DataMiningChallenge_2008.03.20.csv` with `src/01_download_hillstrom.py`.
 - Size: 64,000 customers (one row each), 12 columns, plus a header line.
 - Design: customers who bought in the previous 12 months were randomly assigned to one of three groups. One group received an e-mail featuring men's merchandise, one an e-mail featuring women's merchandise, and one received no e-mail. Outcomes were tracked for the following two weeks.
-- Licence: none stated in the text of the post (checked 2026-11-12). The post invites public analysis for the challenge. Re-check before publishing the repo.
+- Licence: none stated in the text of the post (checked 2026-11-12). The post invites public analysis for the challenge. Checked 5 Dec 2026: no licence stated for Hillstrom; the data is not shipped, only summary tables of results.
 - Column roles and notes: see `hillstrom_codebook.json`.
 
 | Column | Meaning | Type | Role |
