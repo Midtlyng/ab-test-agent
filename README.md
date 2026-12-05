@@ -29,7 +29,7 @@ For a reviewer, human or agent, checking the repo against the course brief.
 | Verification: what was checked, how, against what (20%) | [src/my_analysis/verifiers/](src/my_analysis/verifiers/), [verdict.json](verdict.json), [mutation_results/heldout_summary.md](mutation_results/heldout_summary.md), [docs/dry_runs.md](docs/dry_runs.md), [docs/run_comparison.md](docs/run_comparison.md), section 5 below | Done. One kill criterion failed on generated data (S4a, 66.7% against 75%). |
 | AGENTS.md and plan.md (question, theory, result that would prove you wrong) | [AGENTS.md](AGENTS.md), [plan.md](plan.md) §1, §2, §9 | Done |
 | data/README.md (columns, meaning, units) | [data/README.md](data/README.md), [data/hillstrom_codebook.json](data/hillstrom_codebook.json) | Done |
-| Data report with three claims hand-checked (session 1) | none | **Not in the repo.** A search of the tracked files and the git history found no data report and no record of three hand-checked claims. |
+| Data report with three claims hand-checked (session 1) | [docs/hand_recompute.md](docs/hand_recompute.md) | Partly. Not as a session-1 report: the expectation gate (plan §10) kept outcome values unread until the forecast existed, though it was broken once before the forecast (M4). Three data claims (row count, arm sizes, conversion rate per arm) were checked by hand against the agent's output on 4 Dec. |
 | Main analysis run twice: step by step and autonomous | Run 1, step by step: [docs/analysis_run_1/record.md](docs/analysis_run_1/record.md). Run 2, autonomous: [runs/autonomous/record.md](runs/autonomous/record.md) | Done |
 | List of choices the agent made without being asked | [choices.md](choices.md), [runs/autonomous/choices.md](runs/autonomous/choices.md), [runs/sonnet/choices.md](runs/sonnet/choices.md) | Done, one list per run |
 | Headline number recomputed without the agent | [docs/hand_recompute.md](docs/hand_recompute.md) | Done. It matches run 1 at four decimals. The script was written by the planning chat and run by Emil. |
@@ -38,6 +38,7 @@ For a reviewer, human or agent, checking the repo against the course brief.
 | Every number from a file in results/; seeds fixed; model name logged per call | Check 5 ([check_narration.py](src/my_analysis/verifiers/check_narration.py)); seeds in each choices.md and record; models in [docs/analysis_run_1/record.md](docs/analysis_run_1/record.md), [docs/audit_run_1/record.md](docs/audit_run_1/record.md), [docs/expectation_run/record.md](docs/expectation_run/record.md) and each `runs/<name>/record.md` | Done for the graded runs. Check 5 covers only the plain-words block of each report. Build sessions do not log each model call. |
 
 Tool: Claude Code instead of OpenCode, approved by the professor on 12 Nov 2026 (journal entry, outside the repo).
+
 Both datasets are public and hold no personal data; the raw files are not shipped.
 
 ## 2. How it works
