@@ -72,7 +72,9 @@ headline:    {outcome, arm}
 
 ```
 Verdict: VERIFIED            (or NOT VERIFIED)  -- a line of its own
-<one line: Every result number in this report comes from a file in results/ or from verdict.json.>
+<one line: Every result number in this report comes from a file in <run>/results/ or from verdict_core.json or
+ verdict.json, except the forecast figures in the Expectation and result section, which come from
+ <run>/expectation.md.>
 ## Method
 <the fixed Method sentence below>
 ## Balance
@@ -120,7 +122,8 @@ its first match.
   - check_narration: each number in the report below the plain-words heading matches a stored number, and
     the direction words match the sign. It does not recompute anything.
   - check_capped: for numeric outcomes, capping extreme values does not move the estimate much.
-  - Not recomputed by any check: the subgroup numbers and any comparison the plan did not fix.
+  - Not recomputed by any check: the subgroup numbers, the balance table, the relative changes and any
+    comparison the plan did not fix.
   Write this block without digits (spell counts as words), because check 5 reads it.
 - Headline sentence (in writeup.md and in report.md, word for word the same): "The headline comparison is
   <primary outcome> for <headline arm> versus <control arm>. It was fixed before this run by a rule (the primary
@@ -139,6 +142,15 @@ its first match.
 - Size words: describe each estimated effect by its estimate, interval and p-value only, in writeup.md and in
   report.md. No size words ("small", "large", "tiny", "big", "strong", "weak", "modest", "substantial" or the
   like) unless a file defines them.
+- Same answer in both files: writeup.md and report.md give the same answer to each part of the business
+  question. A subgroup difference that the plan did not ask to test (for example a test of the gap between
+  subgroup levels) is described as descriptive only, with no conclusion that the estimated effect differs, in
+  both files.
+- Subgroup outcome (wherever the subgroup is described): "The subgroup outcome is the primary outcome. It was set
+  by the command's rule, not by the plan or the analyst."
+- Binary outcomes: for a 0/1 outcome, describe an estimated effect as a change in the share of customers who did
+  it (for example "more customers bought", "a higher share of customers visited"), never as "more buying" or
+  "more visits".
 - Failed checks: when the verdict is NOT VERIFIED, the plain-words section names every failed check, not only
   the first.
 - What it cannot tell you: always include this sentence, word for word, with no digits: "No correction was made for testing several arms and outcomes. With several comparisons, one of them can cross the significance line by chance alone."
